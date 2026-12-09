@@ -2132,23 +2132,6 @@ class CaseStudyModel {
 
         ],
       },
-      'go-banana': {
-        id: 'go-banana',
-        title: 'Go Banana',
-        client: 'Independent project',
-        time: '2026',
-        description: 'Become expert in communication.',
-        videoSrc: `${process.env.PUBLIC_URL}/media/videos/go-banana.mp4`,
-        containVideo: true,
-        sections: [
-          {
-            title: 'Practice workplace conversations',
-            paragraphs: [
-              'Go Banana gives you realistic scenarios to practice what to say at work. In the demo, you practice keeping a design review focused when a backend lead pushes back.',
-            ],
-          },
-        ],
-      },
     };
   }
 

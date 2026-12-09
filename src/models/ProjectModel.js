@@ -3,16 +3,7 @@ class ProjectModel {
     this.projects = [
 
       // ── Client Work ────────────────────────────────────────────────────────
-      {
-        id: 'canucci-app',
-        category: 'client',
-        type: 'video',
-        src: '/media/videos/canucci-app.mp4',
-        mobileSrc: '/media/videos/canucci-app-mobile.mp4',
-        poster: '/media/images/canucci-app-poster.jpg',
-        alt: 'Canucci App UI Design ||| 2026',
-        tags: ['Branding', 'Visual Design', 'Design System', 'AI'],
-      },
+      { id: 'canucci-app', category: 'client', type: 'video', src: '/media/videos/canucci-app.mp4', alt: 'Canucci App UI Design ||| 2026', tags: ['Branding','Visual Design', 'Design System', 'AI'] },
       { id: 'canucci-branding', category: 'client', type: 'video', src: '/media/videos/canucci-branding.mp4', alt: 'Canucci Branding & Design System ||| 2026', tags: ['Branding','Visual Design', 'Design System', 'AI'] },
       { id: 'bayer-bmdt', category: 'client', type: 'video', src: '/media/videos/bayer_mastertracker3.mp4', alt: 'BayerBiomarker Data Tracking||| 2025–2026', tags: ['UX Research','UX&UI Design', 'Design System', 'AI'] },
       { id: 'bbc', category: 'client', type: 'video', src: '/media/videos/bbc.mp4', alt: 'BlaBlacar Smart Price ||| 2021–2022', tags: ['Product Design', 'Framer Prototyping'] },
@@ -22,18 +13,9 @@ class ProjectModel {
       { id: 'bbc-design-system', category: 'client', type: 'image', src: '/media/images/bbc-crm-overview.png', alt: 'BlaBlacar Design System for CRM ||| 2021', tags: ['Design System', 'Product Design'] },
       { id: 'scania-helpcenter', category: 'client', type: 'video', src: '/media/videos/scania-helpcenter.mp4', alt: 'Scania Help Center ||| 2023–2024', tags: ['Product Design', 'Research', 'Copy Writing', 'UI Design', 'Workshop'] },
       // { id: 'create', category: 'client', type: 'image', src: '/media/images/storykit-create-page.png', alt: 'Storykit AI Video Creator ||| 2023–2024', tags: ['UX Design', 'UI Design', 'Research', 'Growth', 'Design System'] },
-
-      // ── Independent Products ───────────────────────────────────────────────
-      {
-        id: 'go-banana',
-        category: 'independent',
-        type: 'video',
-        containVideo: true,
-        src: '/media/videos/go-banana.mp4',
-        alt: 'Go Banana: Become Expert in Communication ||| 2026',
-        tags: ['Product Design', 'Communication'],
-      },
       { id: 'kiki-kat', category: 'independent', type: 'video', src: '/media/videos/branding-kikikatfam1.mp4', alt: 'Kiki Kat Fam Branding ||| 2026', tags: ['AI Design Workflow','Branding', 'Visual Design'] },
+      // ── Independent Products ───────────────────────────────────────────────
+      
       { id: 'ici-studio', category: 'independent', type: 'video', src: '/media/videos/ici-studio-mockup.mp4', alt: 'ici Studio Mockup Creator ||| 2026', tags: ['Designed with Claude','Vibe Coded'] },
       { id: 'agent-studio', category: 'independent', type: 'video', src: '/media/videos/agent-studio2.mp4', alt: 'Agent Studio: AI Design Agents ||| 2026', tags: ['AI Design Workflow','Multi Agents', 'AI Orchestration'] },
      

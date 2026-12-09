@@ -113,11 +113,9 @@ function CaseStudy() {
   }, [study, id]);
 
   if (notFound) return (
-    <div className="cs-inner">
-      <nav className="cs-nav" aria-label="Case study navigation">
-        <Link to="/" className="cs-back">← Back to works</Link>
-      </nav>
-      <p className="cs-message">Case study not found.</p>
+    <div className="cs-message">
+      <p>Case study not found.</p>
+      <Link to="/" className="cs-back">← Back to works</Link>
     </div>
   );
   if (!study)   return <div className="cs-message cs-message--loading">Loading_</div>;
@@ -149,7 +147,7 @@ function CaseStudy() {
     { key: 'Role',    val: study.role },
     { key: 'Time',    val: study.time },
     { key: 'Process', val: study.process },
-  ].filter(({ val }) => val);
+  ];
 
   const seoTitle = `${study.title} — Case Study by Mia Liu`;
   const seoDescription = `${study.description} — Product design case study by Mia Liu, Product Designer at Netlight.`;
@@ -165,7 +163,7 @@ function CaseStudy() {
 
       {/* ── Sticky nav ─────────────────────────────────────────────────── */}
       <div className="cs-inner">
-        <nav className="cs-nav" aria-label="Case study navigation">
+        <nav className="cs-nav">
           <Link
             to="/"
             className="cs-back"
@@ -205,9 +203,8 @@ function CaseStudy() {
           {study.videoSrc ? (
             <video
               src={study.videoSrc}
-              className={`cs-hero-media${study.containVideo ? ' cs-hero-media--contained' : ''}`}
-              aria-label={`${study.title} video`}
-              controls={!isMobile || study.containVideo}
+              className="cs-hero-media"
+              controls={!isMobile}
               autoPlay muted loop playsInline
               webkit-playsinline="true"
               preload="metadata"

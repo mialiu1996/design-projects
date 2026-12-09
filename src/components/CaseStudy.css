@@ -31,6 +31,7 @@
   background: var(--bg);
   z-index: 100;
   padding-left: 1rem;
+  padding-right: 1rem;
 }
 
 .cs-back {
@@ -170,15 +171,6 @@
   outline: none;
   -webkit-appearance: none;
   appearance: none;
-}
-
-.cs-hero-media.cs-hero-media--contained {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: min(80vh, 48rem);
-  background: transparent;
-  object-fit: contain;
 }
 
 /* ── Content wrapper ──────────────────────────────────────────────────────── */
@@ -334,17 +326,17 @@
 }
 
 @media (max-width: 768px) {
-  .cs-hero-media:not(.cs-hero-media--contained)::-webkit-media-controls,
+  .cs-hero-media::-webkit-media-controls,
   .cs-media--video::-webkit-media-controls {
     display: none !important;
   }
 
-  .cs-hero-media:not(.cs-hero-media--contained)::-webkit-media-controls-enclosure,
+  .cs-hero-media::-webkit-media-controls-enclosure,
   .cs-media--video::-webkit-media-controls-enclosure {
     display: none !important;
   }
 
-  video.cs-hero-media:not(.cs-hero-media--contained),
+  video.cs-hero-media,
   video.cs-media--video {
     pointer-events: none;
     -webkit-user-select: none;

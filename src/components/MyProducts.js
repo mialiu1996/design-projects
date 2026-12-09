@@ -55,7 +55,6 @@ function ProductItem({ project, layoutClass, refCallback, imageErrors, onImageEr
         ) : (
           <video
             src={project.src}
-            className={project.containVideo ? 'project-video-contain' : undefined}
             autoPlay
             muted
             loop
@@ -85,11 +84,7 @@ function ProductListItem({ project, index, imageErrors, onImageError }) {
         ) : project.type === 'image' ? (
           <img src={project.src} alt="" onError={() => onImageError(project.id)} />
         ) : (
-          <video
-            src={project.src}
-            className={project.containVideo ? 'project-video-contain' : undefined}
-            autoPlay muted loop playsInline preload="auto"
-          />
+          <video src={project.src} autoPlay muted loop playsInline preload="auto" />
         )}
       </div>
       <div className="pli-info">
