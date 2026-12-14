@@ -4,6 +4,7 @@ import posthog from 'posthog-js';
 import { saveScroll, restoreScroll } from '../hooks/useScrollRestoration';
 import ProjectModel from '../models/ProjectModel';
 import ProjectPresenter from '../presenters/ProjectPresenter';
+import Intro from './Intro';
 import './ProjectsContainer.css';
 
 const DESIGN_QUOTES = [
@@ -17,7 +18,6 @@ const DESIGN_QUOTES = [
 
 const CATEGORIES = [
   { key: 'client',      label: '[◼ Selected_Work]',         displayLabel: 'Client Work' },
-  { key: 'independent', label: '[◼ Independent_Prod]', displayLabel: 'Independent Products' },
   { key: 'creative',    label: '[◼ Openprocessing_]',           displayLabel: 'Experiments' },
 ];
 
@@ -84,6 +84,7 @@ function ProjectListItem({ project, index, imageErrors, onImageError, onProjectC
     <Link
       to={`/case-study/${project.id}`}
       className="project-list-item"
+      id={`project-${project.id}`}
       state={{ fromPortfolio: true }}
       onClick={() => onProjectClick(project, 'list')}
     >
@@ -120,6 +121,7 @@ function ProjectItem({ project, layoutClass, refCallback, imageErrors, onImageEr
     <Link
       to={`/case-study/${project.id}`}
       className={`project-link ${layoutClass}`}
+      aria-label={project.alt}
       state={{ fromPortfolio: true }}
       onClick={() => onProjectClick(project, layoutClass)}
     >
@@ -174,7 +176,7 @@ function ProjectItem({ project, layoutClass, refCallback, imageErrors, onImageEr
   );
 }
 
-function ProjectsContainer({ selectedTag }) {
+function ProjectsContainer({ selectedTag, withIntro = false }) {
   const [projects, setProjects] = useState([]);
   const projectRefs = useRef([]);
   const indexItemRefs = useRef({});
@@ -187,7 +189,7 @@ function ProjectsContainer({ selectedTag }) {
     const model = new ProjectModel();
     const presenter = new ProjectPresenter(model, {
       renderProjects: (data) => {
-        setProjects(data);
+        setProjects(data.filter(project => CATEGORIES.some(category => category.key === project.category)));
       }
     });
     presenter.presentProjects();
@@ -292,7 +294,12 @@ function ProjectsContainer({ selectedTag }) {
   useEffect(() => {
     if (!activeProjectId) return;
     const el = indexItemRefs.current[activeProjectId];
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (!el || !el.offsetWidth) return;
+    const list = el.parentElement;
+    const item = el.getBoundingClientRect();
+    const bounds = list.getBoundingClientRect();
+    const delta = item.top < bounds.top ? item.top - bounds.top : Math.max(0, item.bottom - bounds.bottom);
+    if (delta) list.scrollTop += delta;
   }, [activeProjectId]);
 
   const navigate = useNavigate();
@@ -331,10 +338,11 @@ function ProjectsContainer({ selectedTag }) {
   }
 
   // ── Tag filter: flat grid across all categories ────────────────────────────
+  let gallery;
   if (selectedTag) {
     const filtered = projects.filter(p => p.tags.includes(selectedTag));
     const layouts = generateLayout(filtered.length, true);
-    return (
+    gallery = (
       <div className="projects-all-categories">
         <div className="category-filter-label">
           Filtered by <span className="filter-tag">[{selectedTag}]</span>
@@ -374,78 +382,83 @@ function ProjectsContainer({ selectedTag }) {
         )}
       </div>
     );
-  }
+  } else {
+    gallery = (
+      <div className="projects-all-categories">
+        {CATEGORIES.map(cat => {
+          const catProjects = projects.filter(p => p.category === cat.key);
+          if (catProjects.length === 0) return null;
+          const layouts = cat.key === 'client'
+            ? catProjects.map(() => ({ class: 'project-full' }))
+            : generateLayout(catProjects.length, false);
 
-  // ── Grouped by category ────────────────────────────────────────────────────
-  return (
-    <div className="projects-all-categories">
-      {CATEGORIES.map(cat => {
-        const catProjects = projects.filter(p => p.category === cat.key);
-        if (catProjects.length === 0) return null;
-        const layouts = (cat.key === 'client' || cat.key === 'independent')
-          ? catProjects.map(() => ({ class: 'project-full' }))
-          : generateLayout(catProjects.length, false);
+          return (
+            <section key={cat.key} className={`category-section ${withIntro && cat.key === 'client' ? 'category-section--indexed' : ''}`}>
+              {(!withIntro || cat.key !== 'client') && <div className="category-sidebar">
+                <div className="category-sidebar-header">
+                  <span className="category-name">{cat.label}</span>
+                  <span className="category-count">[{String(catProjects.length).padStart(2, '0')}]</span>
+                </div>
+                <ol className="project-index">
+                  {catProjects.map((project, i) => (
+                    <li
+                      key={project.id}
+                      className={`project-index-item${activeProjectId === project.id ? ' is-active' : ''}`}
+                      ref={el => { indexItemRefs.current[project.id] = el; }}
+                      onClick={() => handleIndexClick(project.id)}
+                    >
+                      <span className="pi-num">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="pi-name">{'//'+ project.alt}</span>
+                      {/* <span className="pi-tags">{'[' + project.tags.join(', ') + ']'}</span> */}
+                    </li>
+                  ))}
+                </ol>
+              </div>}
 
-        return (
-          <section key={cat.key} className="category-section">
-            <div className="category-sidebar">
-              <div className="category-sidebar-header">
-                <span className="category-name">{cat.label}</span>
-                <span className="category-count">[{String(catProjects.length).padStart(2, '0')}]</span>
+              <div className="category-content">
+                {isMobile ? (
+                  <div className="projects-list">
+                    {catProjects.map((project, i) => (
+                      <ProjectListItem
+                        key={project.id}
+                        project={project}
+                        index={i}
+                        imageErrors={imageErrors}
+                        onImageError={handleImageError}
+                        onProjectClick={handleProjectClick}
+                        onTagClick={handleTagClick}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="projects-container">
+                    {catProjects.map((project, i) => (
+                      <ProjectItem
+                        key={project.id}
+                        project={project}
+                        layoutClass={layouts[i]?.class || 'project-regular'}
+                        refCallback={el => (projectRefs.current[projectIndexMap[project.id]] = el)}
+                        imageErrors={imageErrors}
+                        onImageError={handleImageError}
+                        onProjectClick={handleProjectClick}
+                        index={i}
+                        showOverlay={false}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
-              <ol className="project-index">
-                {catProjects.map((project, i) => (
-                  <li
-                    key={project.id}
-                    className={`project-index-item${activeProjectId === project.id ? ' is-active' : ''}`}
-                    ref={el => { indexItemRefs.current[project.id] = el; }}
-                    onClick={() => handleIndexClick(project.id)}
-                  >
-                    <span className="pi-num">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="pi-name">{'//'+ project.alt}</span>
-                    {/* <span className="pi-tags">{'[' + project.tags.join(', ') + ']'}</span> */}
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            <div className="category-content">
-              {isMobile ? (
-                <div className="projects-list">
-                  {catProjects.map((project, i) => (
-                    <ProjectListItem
-                      key={project.id}
-                      project={project}
-                      index={i}
-                      imageErrors={imageErrors}
-                      onImageError={handleImageError}
-                      onProjectClick={handleProjectClick}
-                      onTagClick={handleTagClick}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="projects-container">
-                  {catProjects.map((project, i) => (
-                    <ProjectItem
-                      key={project.id}
-                      project={project}
-                      layoutClass={layouts[i]?.class || 'project-regular'}
-                      refCallback={el => (projectRefs.current[projectIndexMap[project.id]] = el)}
-                      imageErrors={imageErrors}
-                      onImageError={handleImageError}
-                      onProjectClick={handleProjectClick}
-                      index={i}
-                      showOverlay={false}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        );
-      })}
-    </div>
+            </section>
+          );
+        })}
+      </div>
+    );
+  }
+  if (!withIntro) return gallery;
+  return (
+    <Intro projects={selectedTag ? [] : projects.filter(project => project.category === 'client')}>
+      <section id="selected-work" className="projects-section" aria-label="Projects">{gallery}</section>
+    </Intro>
   );
 }
 

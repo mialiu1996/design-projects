@@ -1,6 +1,14 @@
 class CaseStudyModel {
   constructor() {
     this.caseStudies = {
+      'jakob-olme-ulmestrand': {
+        id: 'jakob-olme-ulmestrand',
+        title: 'Jakob Ölme Ulmestrand',
+        client: 'Jakob Ölme Ulmestrand',
+        description: 'Portfolio website for musician Jakob Ölme Ulmestrand.',
+        videoSrc: `${process.env.PUBLIC_URL}/media/videos/jakob-olme-ulmestrand.mp4`,
+        sections: [],
+      },
       'canucci-app': {
         id: 'canucci-app',
         title: 'Canucci App',

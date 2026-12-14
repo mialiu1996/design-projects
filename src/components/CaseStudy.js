@@ -187,7 +187,7 @@ function CaseStudy() {
             <p className="cs-desc">{study.description}</p>
           </div>
           <div className="cs-brief">
-            {BRIEF.map(({ key, val }) => (
+            {BRIEF.filter(({ val }) => val).map(({ key, val }) => (
               <div className="cs-brief-item" key={key}>
                 <span className="cs-brief-key">{key}</span>
                 <span className="cs-brief-val">{val}</span>
