@@ -3,6 +3,14 @@ class ProjectModel {
     this.projects = [
 
       // ── Client Work ────────────────────────────────────────────────────────
+      {
+        id: 'jakob-olme-ulmestrand',
+        category: 'client',
+        type: 'video',
+        src: '/media/videos/jakob-olme-ulmestrand.mp4',
+        alt: 'Jakob Ölme Ulmestrand — Musician Website ||| 2026',
+        tags: ['Web Design'],
+      },
       { id: 'canucci-app', category: 'client', type: 'video', src: '/media/videos/canucci-app.mp4', alt: 'Canucci App UI Design ||| 2026', tags: ['Branding','Visual Design', 'Design System', 'AI'] },
       { id: 'canucci-branding', category: 'client', type: 'video', src: '/media/videos/canucci-branding.mp4', alt: 'Canucci Branding & Design System ||| 2026', tags: ['Branding','Visual Design', 'Design System', 'AI'] },
       { id: 'bayer-bmdt', category: 'client', type: 'video', src: '/media/videos/bayer_mastertracker3.mp4', alt: 'BayerBiomarker Data Tracking||| 2025–2026', tags: ['UX Research','UX&UI Design', 'Design System', 'AI'] },

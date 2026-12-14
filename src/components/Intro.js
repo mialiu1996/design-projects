@@ -1,280 +1,322 @@
-import React, { useState, useEffect, useRef } from 'react';
-import p5 from 'p5';
+import React, { useEffect, useRef } from 'react';
+import Footer from './Footer';
 import './Intro.css';
 
-// ── p5 sketch (Dynamic Type — instance mode) ─────────────────────────────────
-const dynamicTypeSketch = (p) => {
-  let isDynamic = true; // start animated
-  const cols = 32;
-  const rows = 12;
+// A wide stem and a narrow counter give each glyph its own rhythm.
+const LETTERS = {
+  D: { widths: [1.7, 1, .6, 1.65], mask: ['1110','1111','1001','1111','1110'] },
+  E: { widths: [1.7, .85, 1.1, .65], mask: ['1111','1000','1110','1000','1111'] },
+  S: { widths: [1.4, .9, .8, 1.5], mask: ['0111','1100','1111','0011','1110'] },
+  I: { widths: [1.6], mask: ['1','1','1','1','1'] },
+  G: { widths: [1.65, .67, 1, 1.2], mask: ['0111','1000','1011','1001','1111'] },
+  N: { widths: [1.4, .8, .75, .85, 1.35], mask: ['11001','11101','11111','10111','10011'] },
+  C: { widths: [1.8, .7, 1, .65], mask: ['0111','1100','1000','1100','0111'] },
+  O: { widths: [.45, 1.1, 1.45, .95, .45], mask: ['01110','11011','11011','11011','01110'] },
+};
+const ROW_WEIGHTS = [1.4, .56, 1.18, .64, 1.22];
+const WORDMARK = 'DESIGN CODE';
+
+const STRIP_HEIGHT = 100;
+const SCROLL_LENGTH = 1.7;
+
+function easeBetween(value, start, end) {
+  const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
+  return t * t * (3 - 2 * t);
+}
+
+function dynamicTypeSketch(p, host, shouldAnimate, layout) {
+  const activeCells = ROW_WEIGHTS.map(() => []);
+  const weights = [];
+  const glyphs = [];
+  for (const letter of WORDMARK) {
+    const glyph = LETTERS[letter];
+    if (glyph) {
+      glyphs.push({ first: weights.length, columns: glyph.widths.length, letter });
+      weights.push(...glyph.widths);
+      activeCells.forEach((row, i) => row.push(...Array.from(glyph.mask[i], bit => bit === '1')));
+    }
+    weights.push(glyph ? .34 : 1.1);
+    activeCells.forEach(row => row.push(false));
+  }
+  weights.pop();
+  activeCells.forEach(row => row.pop());
   let columnWidths = [];
   let rowHeights = [];
-  let cellStates = [];
-  const noiseScale = 0.3;
-  const varianceBoost = 2;
+  let phase = 0;
+
+  const sizes = (base, length, offset) => {
+    const moving = base.map((weight, i) => weight * (1 + .22 * Math.sin(i * .49 + phase + offset)));
+    const total = moving.reduce((sum, weight) => sum + weight, 0);
+    return moving.map(weight => weight * length / total);
+  };
+  const resizeGrid = () => {
+    columnWidths = sizes(weights, p.width, 0);
+    rowHeights = sizes(ROW_WEIGHTS, STRIP_HEIGHT, 1.8);
+  };
+
+  const findCell = (lengths, point) => lengths.findIndex(length => {
+    point -= length;
+    return point < 0;
+  });
 
   p.setup = () => {
-    const parent = p.canvas ? p.canvas.parentElement : null;
-    const w = parent ? parent.offsetWidth : window.innerWidth;
-    const h = parent ? parent.offsetHeight : window.innerHeight;
-    p.createCanvas(w, h);
-    initializeStatic();
-    initCellStates();
+    p.createCanvas(host.clientWidth, host.clientHeight);
+    p.canvas.setAttribute('aria-hidden', 'true');
+    p.pixelDensity(1);
+    p.frameRate(60);
+    resizeGrid();
+    if (!shouldAnimate()) p.noLoop();
+
+    p.canvas.addEventListener('click', event => {
+      if (host.closest('[data-squeezing], [data-docked]')) return;
+      const bounds = p.canvas.getBoundingClientRect();
+      const column = findCell(columnWidths, (event.clientX - bounds.left) * p.width / bounds.width);
+      const row = findCell(rowHeights, (event.clientY - bounds.top) * p.height / bounds.height);
+      if (row < 0 || column < 0) return;
+      activeCells[row][column] = !activeCells[row][column];
+      if (!p.isLooping()) p.redraw();
+    });
   };
 
   p.windowResized = () => {
-    const parent = p.canvas ? p.canvas.parentElement : null;
-    const w = parent ? parent.offsetWidth : window.innerWidth;
-    const h = parent ? parent.offsetHeight : window.innerHeight;
-    p.resizeCanvas(w, h);
-    initializeStatic();
+    p.resizeCanvas(host.clientWidth, host.clientHeight, true);
+    if (!p.isLooping()) p.redraw();
   };
 
   p.draw = () => {
-    p.background(255);
-    if (isDynamic) updateDimensions();
-    drawGrid();
-  };
+    if (shouldAnimate()) phase += Math.min(p.deltaTime, 80) * 0.00064;
+    resizeGrid();
+    const { progress, railWidth, footerRowHeight } = layout.current;
+    const edges = [0];
+    columnWidths.forEach(width => edges.push(edges[edges.length - 1] + width));
 
-  function initializeStatic() {
-    columnWidths = Array(cols).fill(p.width / cols);
-    rowHeights = Array(rows).fill(p.height / rows);
-  }
-
-  function initCellStates() {
-    cellStates = Array(rows).fill(null).map(() => Array(cols).fill(false));
-  }
-
-  function updateDimensions() {
-    let totalW = calculateSizes(columnWidths, cols, 'horizontal');
-    normalizeSizes(columnWidths, p.width, totalW);
-    let totalH = calculateSizes(rowHeights, rows, 'vertical');
-    normalizeSizes(rowHeights, p.height, totalH);
-  }
-
-  function calculateSizes(arr, count, type) {
-    let total = 0;
-    const offset = type === 'horizontal' ? 0 : 1000;
-    for (let i = 0; i < count; i++) {
-      let n = p.noise(
-        i * noiseScale,
-        p.frameCount * 0.01,
-        offset + p.sin(p.frameCount * 0.02) * 2
-      );
-      arr[i] = p.pow(n, varianceBoost);
-      total += arr[i];
-    }
-    return total;
-  }
-
-  function normalizeSizes(arr, targetSum, currentSum) {
-    const ratio = targetSum / currentSum;
-    for (let i = 0; i < arr.length; i++) arr[i] *= ratio;
-  }
-
-  function drawGrid() {
+    p.clear();
     p.noStroke();
-    let yPos = 0;
-    for (let r = 0; r < rows; r++) {
-      let xPos = 0;
-      for (let c = 0; c < cols; c++) {
-        p.fill(cellStates[r][c] ? 0 : 255);
-        p.rect(xPos, yPos, columnWidths[c], rowHeights[r]);
-        xPos += columnWidths[c];
-      }
-      yPos += rowHeights[r];
-    }
-    drawGridLines();
-  }
-
-  function drawGridLines() {
-    p.stroke(200);
-    p.noFill();
-    let y = 0;
-    for (let r = 0; r <= rows; r++) {
-      p.line(0, y, p.width, y);
-      y += rowHeights[r] || 0;
-    }
+    p.fill(255);
+    // Fold consecutive gaps from horizontal to vertical inside one shrinking band.
+    // The remaining letters share a baseline as it travels down the left edge.
+    // Progress runs from 0 to 1 at the hero, holds at 1 through the gallery,
+    // then runs from 1 to 2 as the footer scrolls into view.
+    const arrival = Math.max(0, progress - 1);
+    // Stretch the horizontal letterforms before folding them into the rail.
+    const fold = arrival > 0 ? 1 - easeBetween(arrival, 0, .85) : easeBetween(progress, .30, 1);
+    const bandWidth = arrival > 0
+      ? p.lerp(railWidth, p.width, easeBetween(arrival, 0, 1))
+      : p.lerp(p.width, railWidth, 1 - (1 - progress) ** 2);
+    const wave = fold * (glyphs.length + 2);
     let x = 0;
-    for (let c = 0; c <= cols; c++) {
-      p.line(x, 0, x, p.height);
-      x += columnWidths[c] || 0;
-    }
-  }
-
-  p.mousePressed = () => {
-    let y = 0;
-    for (let r = 0; r < rows; r++) {
-      let x = 0;
-      for (let c = 0; c < cols; c++) {
-        if (p.mouseX > x && p.mouseX < x + columnWidths[c] &&
-            p.mouseY > y && p.mouseY < y + rowHeights[r]) {
-          cellStates[r][c] = !cellStates[r][c];
-          return;
-        }
-        x += columnWidths[c];
+    let row = 0;
+    let extent = 0;
+    const boxes = glyphs.map(({ first, columns, letter }, index) => {
+      const turn = wave - Math.max(0, index - 1);
+      const folding = easeBetween(turn, 0, 4);
+      if (index > 0) {
+        const previous = glyphs[index - 1];
+        const gap = edges[first] - edges[previous.first + previous.columns];
+        const tracking = arrival > 0 ? 0 : .8 * easeBetween(progress, 0, .36);
+        const advance = edges[first] - edges[previous.first] - gap * tracking;
+        x += advance * (1 - easeBetween(turn, .45, 4));
+        row += (index === 6 ? 1.27 : 1.035) * easeBetween(turn, 0, 3.55);
       }
-      y += rowHeights[r];
-    }
-  };
-
-  p.keyPressed = () => {
-    if (p.key === ' ') {
-      isDynamic = !isDynamic;
-      if (!isDynamic) initializeStatic();
-    }
-  };
-};
-
-// ── Text scramble ───────────────────────────────────────────────────────────
-const CHARS = '!<>-_\\/[]{}—=+*^?#';
-
-function scramble(el, text, onDone) {
-  let frame = 0;
-  let rafId;
-  const queue = text.split('').map((to, i) => ({
-    to,
-    start: Math.floor(Math.random() * 12),
-    end: Math.floor(Math.random() * 16) + 14,
-  }));
-
-  const tick = () => {
-    let out = '';
-    let done = 0;
-    queue.forEach(({ to, start, end }) => {
-      if (frame >= end) {
-        done++;
-        out += to;
-      } else if (frame >= start) {
-        out += `<span class="scramble-char">${CHARS[Math.floor(Math.random() * CHARS.length)]}</span>`;
-      } else {
-        out += to;
-      }
+      const rowWidth = edges[first + columns] - edges[first];
+      const stackedWidth = railWidth * (letter === 'I' ? .38 : 1);
+      const width = p.lerp(rowWidth, stackedWidth, folding);
+      const left = x + (railWidth - stackedWidth) * folding / 2;
+      extent = Math.max(extent, left + width);
+      return { left, row, width, rowWidth };
     });
-    el.innerHTML = out;
-    if (done < queue.length) {
-      frame++;
-      rafId = requestAnimationFrame(tick);
-    } else {
-      onDone && onDone();
+    const scaleX = bandWidth / extent;
+    let bandHeight = p.lerp(STRIP_HEIGHT, p.height, easeBetween(Math.min(progress, 1), 0, 1));
+    const lowerEdge = p.height - footerRowHeight * easeBetween(arrival, 0, 1);
+    if (arrival > 0) {
+      // Unfold against the bottom edge. As each row opens, stretch its glyphs
+      // into the newly available height, then settle back to the hero strip.
+      const railLetterHeight = p.height / (1 + 9 * 1.035 + .235);
+      const stretch = Math.sin(Math.PI * arrival) ** 2 * p.height * .24;
+      const letterHeight = p.lerp(railLetterHeight, STRIP_HEIGHT, arrival) + stretch;
+      bandHeight = Math.min(lowerEdge, (row + 1) * letterHeight);
     }
+    const offsetY = arrival > 0 ? lowerEdge - bandHeight : 0;
+    const height = bandHeight / (row + 1);
+    glyphs.forEach(({ first, columns }, index) => {
+      const box = boxes[index];
+      const rowWidth = box.rowWidth;
+      const width = box.width * scaleX;
+      const left = box.left * scaleX;
+      const top = offsetY + box.row * height;
+      let y = top;
+      rowHeights.forEach((rowHeight, row) => {
+        const bottom = y + rowHeight * height / STRIP_HEIGHT;
+        for (let col = first; col < first + columns; col++) {
+          if (!activeCells[row][col]) continue;
+          const x = Math.round(left + (edges[col] - edges[first]) * width / rowWidth);
+          const right = Math.round(left + (edges[col + 1] - edges[first]) * width / rowWidth);
+          p.rect(x, Math.round(y), right - x, Math.round(bottom) - Math.round(y));
+        }
+        y = bottom;
+      });
+    });
   };
-  tick();
-  return () => cancelAnimationFrame(rafId);
 }
 
-// ── Component ───────────────────────────────────────────────────────────────
-function Intro() {
-  const [time, setTime] = useState('');
-  const nameRef = useRef(null);
-  const cancelRef = useRef(null);
+function Intro({ children, projects = [] }) {
+  const sectionRef = useRef(null);
+  const stageRef = useRef(null);
+  const footerRef = useRef(null);
   const canvasRef = useRef(null);
-  const p5Ref = useRef(null);
-  const NAME = 'Drive, Research, Design, Code';
-
-  // Live Stockholm time
+  const dockedRef = useRef(false);
+  const syncMotion = useRef(null);
+  const layout = useRef({ progress: 0, railWidth: 0, footerRowHeight: 0 });
   useEffect(() => {
-    const fmt = () =>
-      new Date().toLocaleTimeString('en-SE', {
-        timeZone: 'Europe/Stockholm',
-        hour12: false,
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      });
-    setTime(fmt());
-    const id = setInterval(() => setTime(fmt()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  // p5 sketch mount/unmount + visibility pause
-  useEffect(() => {
-    if (!canvasRef.current) return;
-    p5Ref.current = new p5(dynamicTypeSketch, canvasRef.current);
-
-    const handleVisibility = () => {
-      if (!p5Ref.current) return;
-      if (document.visibilityState === 'hidden') {
-        p5Ref.current.noLoop();
-      } else {
-        p5Ref.current.loop();
+    const host = canvasRef.current;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let sketch;
+    let disposed = false;
+    let inView = true;
+    const shouldAnimate = () => !disposed && inView && !document.hidden && !reduced.matches && !dockedRef.current;
+    const updateMotion = () => {
+      if (!sketch?.canvas) return;
+      if (shouldAnimate()) sketch.loop();
+      else {
+        sketch.noLoop();
+        sketch.redraw();
       }
     };
-    document.addEventListener('visibilitychange', handleVisibility);
+    syncMotion.current = updateMotion;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      updateMotion();
+    });
+    observer.observe(host);
+    reduced.addEventListener('change', updateMotion);
+    document.addEventListener('visibilitychange', updateMotion);
+
+    import('p5').then(({ default: P5 }) => {
+      if (!disposed) sketch = new P5(p => dynamicTypeSketch(p, host, shouldAnimate, layout), host);
+    }).catch(() => {
+      // The heading supplies a text fallback if the sketch is unavailable.
+    });
 
     return () => {
-      document.removeEventListener('visibilitychange', handleVisibility);
-      p5Ref.current && p5Ref.current.remove();
+      disposed = true;
+      observer.disconnect();
+      reduced.removeEventListener('change', updateMotion);
+      document.removeEventListener('visibilitychange', updateMotion);
+      syncMotion.current = null;
+      sketch?.remove();
     };
   }, []);
 
-  // Scramble on hover
-  const handleMouseEnter = () => {
-    if (cancelRef.current) cancelRef.current();
-    const el = nameRef.current;
-    if (!el) return;
-    cancelRef.current = scramble(el, NAME, null);
-  };
+  useEffect(() => {
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let target = 0;
+    let lastTime = 0;
 
-  const handleMouseLeave = () => {
-    if (cancelRef.current) cancelRef.current();
-    const el = nameRef.current;
-    if (el) el.innerHTML = NAME;
-  };
+    const paint = (progress) => {
+      const wasInFooter = layout.current.progress > 1;
+      layout.current.progress = progress;
+      section.style.setProperty('--squeeze', easeBetween(progress, .18, 1));
+      section.style.setProperty('--unfurl', easeBetween(progress, .35, 1));
+      section.toggleAttribute('data-squeezing', progress > 0 && progress < 1);
+      section.toggleAttribute('data-landed', progress === 2);
+      const docked = progress >= 1;
+      const changed = dockedRef.current !== docked;
+      dockedRef.current = docked;
+      section.toggleAttribute('data-docked', docked);
+      if (changed || wasInFooter || progress > 1 || reduced.matches) syncMotion.current?.();
+    };
+    const settle = (time) => {
+      frame = 0;
+      const delta = Math.min(64, time - lastTime);
+      lastTime = time;
+      const remaining = target - layout.current.progress;
+      if (reduced.matches || Math.abs(remaining) < .0005) {
+        paint(target);
+        return;
+      }
+      paint(layout.current.progress + remaining * (1 - Math.exp(-delta / 120)));
+      frame = requestAnimationFrame(settle);
+    };
+    const readTarget = () => {
+      // The stage sticks below the navigation within the scrolling sequence.
+      const scrolled = parseFloat(getComputedStyle(stage).top) - section.getBoundingClientRect().top;
+      const footer = footerRef.current.getBoundingClientRect();
+      const entered = window.innerHeight - footer.top;
+      if (entered > 0) {
+        const arrival = entered >= footer.height - 1 ? 1 : entered / footer.height;
+        return 1 + (reduced.matches ? Number(arrival >= 1) : arrival);
+      }
+      const run = Math.min(stage.clientHeight * SCROLL_LENGTH, Math.max(1, scrolled - entered));
+      const fraction = Math.max(0, Math.min(1, scrolled / run));
+      return reduced.matches ? Number(fraction >= 1) : fraction;
+    };
+    const schedule = () => {
+      target = readTarget();
+      if (!frame && target !== layout.current.progress) {
+        lastTime = performance.now();
+        frame = requestAnimationFrame(settle);
+      }
+    };
+    const footerRow = footerRef.current.querySelector('.footer-bottom-row');
+    const measure = () => {
+      layout.current.footerRowHeight = footerRow.offsetHeight;
+      section.style.setProperty('--footer-row-height', `${footerRow.offsetHeight}px`);
+      layout.current.railWidth = section.querySelector('.grid-fold').offsetWidth;
+      target = readTarget();
+      paint(target);
+    };
+    measure();
+    const boundsObserver = new ResizeObserver(schedule);
+    boundsObserver.observe(section);
+    const footerRowObserver = new ResizeObserver(measure);
+    footerRowObserver.observe(footerRow);
+    document.addEventListener('scroll', schedule, { capture: true, passive: true });
+    window.addEventListener('resize', measure);
+    reduced.addEventListener('change', schedule);
+    return () => {
+      boundsObserver.disconnect();
+      footerRowObserver.disconnect();
+      cancelAnimationFrame(frame);
+      document.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('resize', measure);
+      reduced.removeEventListener('change', schedule);
+    };
+  }, []);
 
   return (
-    <div className="hero">
-      <div className="hero-canvas" ref={canvasRef} aria-hidden="true" />
-
-      <div className="hero-name-block">
-
-        <span className="hero-person-label">MIAOMIAO LIU</span>
-        <h1
-          className="hero-name"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-        >
-          <span ref={nameRef}>{NAME}</span>
-          <span className="cursor-blink">_</span>
-        </h1>
-        <p className="hero-lead">
-        Mia is a Creative Designer 
-        </p>
-      <div className="hero-meta">
-        <span className="hero-tag">[UI_Designer]</span>
-        <span className="hero-tag-sep">/</span>
-        <span className="hero-tag">[Creative_Designer]</span>
-        <span className="hero-tag-sep">/</span>
-        <span className="hero-tag">[Product_Designer]</span>
-        <span className="hero-tag-sep">/</span>
-        <span className="hero-tag">[AI_DESIGNER]</span>
-        {time && (
-          <>
-            <span className="hero-tag-sep">/</span>
-            <span className="hero-telemetry">{time} UTC+1</span>
-          </>
+    <div className="work-sequence" ref={sectionRef}>
+      <section className="grid-stage" aria-label="Introduction" ref={stageRef}>
+        <div className="grid-fold">
+          <h1 className="hero-canvas" ref={canvasRef}><span>Design Code</span></h1>
+        </div>
+      </section>
+      <header className="work-directory">
+        <div className="work-directory-heading">
+          {projects.length > 0 && <h2>Selected Works from Mia's design <span>[{projects.length}]</span></h2>}
+        </div>
+        {projects.length > 0 && (
+          <ol className="work-directory-list" aria-label="Selected work index">
+            {projects.map((project, index) => {
+              const [title, year] = project.alt.split('|||').map(part => part.trim());
+              return (
+                <li key={project.id}>
+                  <a href={`#project-${project.id}`}>
+                    <span className="work-number">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="work-name">{title}</span>
+                    <span className="work-year">{year}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
         )}
-      </div>
-      </div>
-
-      
-
-      <div className="hero-body">
-        {/* <p>
-          I design systems, not screens — starting from what people
-          need, what the business can sustain, and what engineering can ship.
-        </p>
-        <p>
-          Currently consulting at{' '}
-          <a href="https://www.netlight.com/" target="_blank" rel="noopener noreferrer">Netlight AB</a>,
-          working across{' '}
-          <a href="https://www.scania.com/" target="_blank" rel="noopener noreferrer">Scania</a>,{' '}
-          <a href="https://www.thermo-calc.com/" target="_blank" rel="noopener noreferrer">Thermo-Calc</a>, and{' '}
-          <a href="https://www.bayer.com/" target="_blank" rel="noopener noreferrer">Bayer</a> —
-          translating complex product challenges into research-grounded,
-          AI-integrated design.
-        </p> */}
-      </div>
+      </header>
+      {children}
+      <div className="work-footer" ref={footerRef}><Footer /></div>
     </div>
   );
 }

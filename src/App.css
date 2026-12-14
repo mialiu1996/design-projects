@@ -101,7 +101,9 @@ html, body {
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  min-width: 18.3rem;
+  flex: 1 1 0;
+  min-width: 0;
+  text-transform: uppercase;
   height: 100%;
   padding: 0 1rem;
   border-right: 1px solid var(--border);
@@ -117,17 +119,6 @@ html, body {
 .nav-item.active {
   background: var(--fg);
   color: var(--bg);
-}
-
-/* Nav text switching — full label vs symbol */
-.nav-text-short {
-  display: none;
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-.nav-text-full {
-  display: inline;
 }
 
 /* ── Main container ───────────────────────────────────────────────────────── */
@@ -328,11 +319,6 @@ h2, .main-h2 {
 }
 
 @media (max-width: 600px) {
-  /* Switch to symbols so all 4 tabs fit */
-  .nav-text-full  { display: none; }
-  .nav-text-short { display: inline; }
-
-  /* Tighter item width when showing symbols */
   .nav-item {
     min-width: 0;
     padding: 0 0.875rem;

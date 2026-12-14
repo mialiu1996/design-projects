@@ -7,12 +7,10 @@ const CONNECT_LINKS = [
   { label: 'ADPList',         url: 'https://adplist.org/mentors/miaomiao' },
   { label: 'Instagram',       url: 'https://www.instagram.com/things.design_and_mia/' },
   { label: 'Medium',          url: 'https://medium.com/@mewomewoliu' },
-  { label: 'Creative_Coding', url: 'https://openprocessing.org/user/402146?view=sketches' },
+  { label: 'Creative coding', url: 'https://openprocessing.org/user/402146?view=sketches' },
 ];
 
 function Footer({ nextCaseStudy, nextCaseStudyLink }) {
-  const currentYear = new Date().getFullYear();
-
   return (
     <footer className="app-footer">
       {nextCaseStudy && nextCaseStudyLink && (
@@ -39,14 +37,10 @@ function Footer({ nextCaseStudy, nextCaseStudyLink }) {
           ))}
         </div>
 
-        <div className="footer-col">
-          <span className="footer-col-header">◼ Availability</span>
-          <span className="footer-meta">Open to consulting,<br />product design roles,<br />and conversations.</span>
-        </div>
       </div>
 
       <div className="footer-bottom-row">
-        <span className="copyright-text">© {currentYear} Crafted by Mia with Claude Code</span>
+        <span className="copyright-text">Copyright belongs to Mia</span>
         <Link to="/about" className="footer-link">About</Link>
       </div>
     </footer>

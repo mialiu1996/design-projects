@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, NavLink, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, NavLink } from 'react-router-dom';
 import posthog from 'posthog-js';
 import ProjectsContainer from './components/ProjectsContainer';
 import Blogs from './components/Blogs';
@@ -8,7 +8,6 @@ import CaseStudy from './components/CaseStudy';
 import About from './components/About';
 import MyProducts from './components/MyProducts';
 import SEO from './components/SEO';
-import Intro from './components/Intro';
 import Cursor from './components/Cursor';
 import ProjectModel from './models/ProjectModel';
 import ProjectPresenter from './presenters/ProjectPresenter';
@@ -20,6 +19,16 @@ posthog.init(process.env.REACT_APP_POSTHOG_KEY, {
   api_host: 'https://eu.i.posthog.com',
   person_profiles: 'identified_only',
 });
+
+function PortfolioNav() {
+  return (
+    <nav className="top-nav" aria-label="Main navigation">
+      <NavLink to="/" end className="nav-item">Works</NavLink>
+      <NavLink to="/blogs" className="nav-item">Design Approach</NavLink>
+      <NavLink to="/about" className="nav-item">Mia</NavLink>
+    </nav>
+  );
+}
 
 function AppContent() {
   const location = useLocation();
@@ -291,24 +300,7 @@ function AppContent() {
     return (
       <div className="App">
         <SEO {...seoConfig} />
-        <nav className="top-nav" role="navigation" aria-label="Main navigation">
-          <NavLink to="/" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} end aria-label="Works">
-            <span className="nav-text-full">WORKS</span>
-            <span className="nav-text-short" aria-hidden="true">◼</span>
-          </NavLink>
-          <NavLink to="/products" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} aria-label="My Products">
-            <span className="nav-text-full">AI_PROJECTS</span>
-            <span className="nav-text-short" aria-hidden="true">◎</span>
-          </NavLink>
-          <NavLink to="/blogs" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} aria-label="Design Approach">
-            <span className="nav-text-full">DESIGN_APPROACH</span>
-            <span className="nav-text-short" aria-hidden="true">◈</span>
-          </NavLink>
-          <Link to="/about" className="nav-item active" aria-label="About">
-            <span className="nav-text-full">ABOUT</span>
-            <span className="nav-text-short" aria-hidden="true">◉</span>
-          </Link>
-        </nav>
+        <PortfolioNav />
         <Routes>
           <Route path="/about" element={<About />} />
         </Routes>
@@ -322,24 +314,7 @@ function AppContent() {
       <SEO {...seoConfig} />
 
       {/* ── Top nav ─────────────────────────────────────────────────────── */}
-      <nav className="top-nav" role="navigation" aria-label="Main navigation">
-        <NavLink to="/" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} end aria-label="Works">
-          <span className="nav-text-full">WORKS</span>
-          <span className="nav-text-short" aria-hidden="true">◼</span>
-        </NavLink>
-        <NavLink to="/products" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} aria-label="My Products">
-          <span className="nav-text-full">AI_PROJECTS</span>
-          <span className="nav-text-short" aria-hidden="true">◎</span>
-        </NavLink>
-        <NavLink to="/blogs" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} aria-label="Design Approach">
-          <span className="nav-text-full">DESIGN_APPROACH</span>
-          <span className="nav-text-short" aria-hidden="true">◈</span>
-        </NavLink>
-        <Link to="/about" className="nav-item" aria-label="About">
-          <span className="nav-text-full">ABOUT</span>
-          <span className="nav-text-short" aria-hidden="true">◉</span>
-        </Link>
-      </nav>
+      <PortfolioNav />
 
       {/* ── Page content ────────────────────────────────────────────────── */}
       <main className="main-container">
@@ -349,42 +324,7 @@ function AppContent() {
           <Route
             path="/"
             element={
-              <>
-                {/* Hero */}
-                <section className="hero-section" aria-label="Introduction">
-                  <Intro />
-                </section>
-
-                {/* Projects by category */}
-                <section className="projects-section" aria-label="Projects">
-                  <ProjectsContainer selectedTag={selectedTag} />
-                </section>
-
-              
-                <div className="brand-header" aria-label="Design Systems">
-                  <span className="brand-marquee-track brand-marquee-track--left" aria-hidden="true">
-                    <span>Design Systems&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Not Just Screens&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                  </span>
-                </div>
-                <div className="brand-header" aria-label="Not Just Screens_">
-                  <span className="brand-marquee-track brand-marquee-track--right" aria-hidden="true">
-                    <span>Research&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Design&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Design&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Design&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <span>Build&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                   
-                  </span>
-                </div>
-
-                {/* Footer */}
-                <div className="footer-section">
-                  <Footer />
-                </div>
-              </>
+              <ProjectsContainer selectedTag={selectedTag} withIntro />
             }
           />
 
