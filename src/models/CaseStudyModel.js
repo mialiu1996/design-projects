@@ -5,6 +5,8 @@ class CaseStudyModel {
         id: 'jakob-olme-ulmestrand',
         title: 'Jakob Ölme Ulmestrand',
         client: 'Jakob Ölme Ulmestrand',
+        role: 'Branding, Design and Engineering',
+        website: 'https://jakobulmestrand.com/',
         description: 'Portfolio website for musician Jakob Ölme Ulmestrand.',
         videoSrc: `${process.env.PUBLIC_URL}/media/videos/jakob-olme-ulmestrand.mp4`,
         sections: [],

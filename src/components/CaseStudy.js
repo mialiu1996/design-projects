@@ -144,6 +144,9 @@ function CaseStudy() {
 
   const BRIEF = [
     { key: 'Client',  val: study.client },
+    { key: 'Website', val: study.website && (
+      <a href={study.website}>{new URL(study.website).hostname}</a>
+    ) },
     { key: 'Role',    val: study.role },
     { key: 'Time',    val: study.time },
     { key: 'Process', val: study.process },

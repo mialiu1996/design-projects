@@ -149,6 +149,12 @@
   letter-spacing: 0.01em;
 }
 
+.cs-brief-val a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
 /* ── Hero media — full bleed ──────────────────────────────────────────────── */
 
 .cs-hero {
