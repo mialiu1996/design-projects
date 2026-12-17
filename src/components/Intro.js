@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Footer from './Footer';
 import './Intro.css';
 
@@ -24,7 +25,7 @@ function easeBetween(value, start, end) {
   return t * t * (3 - 2 * t);
 }
 
-function dynamicTypeSketch(p, host, shouldAnimate, layout) {
+function dynamicTypeSketch(p, host, shouldAnimate, layout, onFirstFrame) {
   const activeCells = ROW_WEIGHTS.map(() => []);
   const weights = [];
   const glyphs = [];
@@ -43,6 +44,7 @@ function dynamicTypeSketch(p, host, shouldAnimate, layout) {
   let columnWidths = [];
   let rowHeights = [];
   let phase = 0;
+  let firstFrame = true;
 
   const sizes = (base, length, offset) => {
     const moving = base.map((weight, i) => weight * (1 + .22 * Math.sin(i * .49 + phase + offset)));
@@ -156,10 +158,72 @@ function dynamicTypeSketch(p, host, shouldAnimate, layout) {
         y = bottom;
       });
     });
+    if (firstFrame) {
+      firstFrame = false;
+      onFirstFrame();
+    }
   };
 }
 
+let entrancePlayed = false;
+
+function HomeEntrance({ gridReady, onFinish }) {
+  const [introComplete, setIntroComplete] = useState(false);
+  const holdTimer = useRef(null);
+
+  const holdWordmark = (event) => {
+    if (event.animationName !== 'entrance-laugh') return;
+    holdTimer.current = window.setTimeout(() => setIntroComplete(true), 1000);
+  };
+
+  useEffect(() => {
+    const root = document.getElementById('root');
+    root.setAttribute('inert', '');
+    // Keep the portfolio accessible even if the sketch download stalls.
+    const timeout = window.setTimeout(onFinish, 8000);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncPreference = () => {
+      if (reduced.matches) setIntroComplete(true);
+    };
+    syncPreference();
+    reduced.addEventListener('change', syncPreference);
+    return () => {
+      root.removeAttribute('inert');
+      window.clearTimeout(timeout);
+      window.clearTimeout(holdTimer.current);
+      reduced.removeEventListener('change', syncPreference);
+    };
+  }, [onFinish]);
+
+  useEffect(() => {
+    if (introComplete && gridReady) onFinish();
+  }, [gridReady, introComplete, onFinish]);
+
+  return createPortal(
+    <div className="home-entrance" role="status" aria-label="Loading portfolio">
+      <div className="entrance-line" aria-hidden="true">
+        <span className="entrance-design">
+          <span className="entrance-echo">
+            {Array.from('DDDDDD', (letter, index) => (
+              <span key={index} style={{ '--beat': index + 1 }}>{letter}</span>
+            ))}
+          </span>
+          Design
+        </span>
+        <span className="entrance-code-slot"><span className="entrance-code" onAnimationEnd={holdWordmark}>Code</span></span>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 function Intro({ children, projects = [] }) {
+  const [showEntrance, setShowEntrance] = useState(() => !entrancePlayed && !window.location.hash);
+  const [gridReady, setGridReady] = useState(false);
+  const finishEntrance = useCallback(() => {
+    entrancePlayed = true;
+    setShowEntrance(false);
+  }, []);
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const footerRef = useRef(null);
@@ -193,9 +257,11 @@ function Intro({ children, projects = [] }) {
     document.addEventListener('visibilitychange', updateMotion);
 
     import('p5').then(({ default: P5 }) => {
-      if (!disposed) sketch = new P5(p => dynamicTypeSketch(p, host, shouldAnimate, layout), host);
+      if (!disposed) sketch = new P5(p => dynamicTypeSketch(p, host, shouldAnimate, layout, () => {
+        if (!disposed) setGridReady(true);
+      }), host);
     }).catch(() => {
-      // The heading supplies a text fallback if the sketch is unavailable.
+      if (!disposed) finishEntrance();
     });
 
     return () => {
@@ -206,7 +272,7 @@ function Intro({ children, projects = [] }) {
       syncMotion.current = null;
       sketch?.remove();
     };
-  }, []);
+  }, [finishEntrance]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -222,7 +288,6 @@ function Intro({ children, projects = [] }) {
       section.style.setProperty('--squeeze', easeBetween(progress, .18, 1));
       section.style.setProperty('--unfurl', easeBetween(progress, .35, 1));
       section.toggleAttribute('data-squeezing', progress > 0 && progress < 1);
-      section.toggleAttribute('data-landed', progress === 2);
       const docked = progress >= 1;
       const changed = dockedRef.current !== docked;
       dockedRef.current = docked;
@@ -264,7 +329,6 @@ function Intro({ children, projects = [] }) {
     const footerRow = footerRef.current.querySelector('.footer-bottom-row');
     const measure = () => {
       layout.current.footerRowHeight = footerRow.offsetHeight;
-      section.style.setProperty('--footer-row-height', `${footerRow.offsetHeight}px`);
       layout.current.railWidth = section.querySelector('.grid-fold').offsetWidth;
       target = readTarget();
       paint(target);
@@ -289,9 +353,10 @@ function Intro({ children, projects = [] }) {
 
   return (
     <div className="work-sequence" ref={sectionRef}>
+      {showEntrance && <HomeEntrance gridReady={gridReady} onFinish={finishEntrance} />}
       <section className="grid-stage" aria-label="Introduction" ref={stageRef}>
         <div className="grid-fold">
-          <h1 className="hero-canvas" ref={canvasRef}><span>Design Code</span></h1>
+          <h1 className="hero-canvas" ref={canvasRef}><span className="hero-accessible-title">Design Code</span></h1>
         </div>
       </section>
       <header className="work-directory">

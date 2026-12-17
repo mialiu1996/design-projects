@@ -35,16 +35,14 @@
   pointer-events: none;
   color: white;
 }
-.hero-canvas span {
+.hero-accessible-title {
   position: absolute;
-  inset: 0 0 auto;
-  height: var(--strip);
-  display: grid;
-  place-items: center;
-  font: 700 64px/1 var(--sans);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.hero-canvas:has(canvas) span { clip-path: inset(50%); }
-.work-sequence[data-docked] .hero-canvas span { width: var(--rail); height: 100%; writing-mode: vertical-lr; text-orientation: upright; font-size: min(8vh, var(--rail)); }
 .hero-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
 .work-sequence:not([data-squeezing]):not([data-docked]) .hero-canvas canvas {
   clip-path: inset(0 0 calc(100% - var(--strip)));
@@ -58,13 +56,6 @@
   align-self: flex-start;
   background: var(--fg);
 }
-.work-sequence[data-landed] .hero-canvas span {
-  inset: auto 0 var(--footer-row-height, 0px);
-  width: 100%;
-  height: var(--strip);
-  writing-mode: horizontal-tb;
-}
-
 .work-directory {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
@@ -121,4 +112,110 @@
 }
 @media (min-width: 2560px) {
   .work-sequence { --stage-top: 60px; }
+}
+
+
+.home-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+  background: #fff;
+  color: #111;
+}
+
+body:has(.home-entrance) { overflow: hidden; }
+
+.entrance-line {
+  --design-jump: 480ms;
+  --design-growth: 1.2s;
+  --code-cue: calc(var(--design-jump) + var(--design-growth) + 100ms);
+  --walk-duration: 850ms;
+  --laugh-cue: calc(var(--code-cue) + var(--walk-duration));
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font: 400 clamp(22px, 5vw, 64px)/1.12 Arial, sans-serif;
+}
+.entrance-design {
+  display: inline-flex;
+  --laugh-tilt: 3deg;
+  animation: entrance-jump var(--design-jump) both,
+    entrance-laugh 480ms ease-in-out var(--laugh-cue);
+}
+.entrance-echo {
+  display: inline-flex;
+  padding-block: .5em;
+  margin-block: -.5em;
+  overflow: hidden;
+  animation: entrance-repeat var(--design-growth) steps(6, end) var(--design-jump) both;
+}
+.entrance-echo > span {
+  flex: none;
+  transform-origin: 50% 90%;
+  animation: entrance-letter-hop 330ms cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--design-jump) + var(--beat) * var(--design-growth) / 6);
+}
+.entrance-echo > span:nth-child(even) { --tilt: 8deg; }
+@keyframes entrance-letter-hop {
+  0% { opacity: 0; transform: scale(1.13, .72); }
+  38% { opacity: 1; transform: translateY(-.29em) rotate(var(--tilt, -8deg)) scale(.95, 1.07); }
+  72% { transform: scale(1.06, .92); }
+  100% { opacity: 1; transform: none; }
+}
+.entrance-code-slot {
+  display: flex;
+  animation: entrance-make-room 200ms ease-out var(--code-cue) both;
+}
+.entrance-code {
+  --laugh-tilt: -5deg;
+  animation: entrance-walk var(--walk-duration) ease-in-out var(--code-cue) both,
+    entrance-laugh 480ms ease-in-out calc(var(--laugh-cue) + 90ms);
+}
+.entrance-design, .entrance-code {
+  transform-origin: center bottom;
+}
+@keyframes entrance-laugh {
+  0%, 100% { transform: none; }
+  16% { transform: rotate(var(--laugh-tilt)) scale(1.035, .83); }
+  34% { transform: translateY(-.18em) scale(.99, 1.06); }
+  55% { transform: rotate(var(--laugh-tilt)) scale(1.025, .88); }
+  74% { transform: translateY(-.1em) scale(1, 1.035); }
+}
+@keyframes entrance-jump {
+  0% { opacity: 0; transform: translateY(1.4em) scale(.95, 1.08); animation-timing-function: ease-out; }
+  32% { opacity: 1; transform: translateY(-.52em); animation-timing-function: ease-in; }
+  53% { transform: scale(1.09, .84); animation-timing-function: ease-out; }
+  70% { transform: translateY(-.14em); animation-timing-function: ease-in; }
+  85%, 100% { opacity: 1; transform: none; }
+}
+@keyframes entrance-walk {
+  0% { opacity: 0; transform: translateX(2.4em) rotate(7deg); }
+  12% { opacity: 1; transform: translate(2em, -.09em) rotate(-5deg); }
+  23% { transform: translateX(1.68em) rotate(-5deg); }
+  36% { transform: translate(1.35em, -.09em) rotate(5deg); }
+  47% { transform: translateX(1.1em) rotate(5deg); }
+  60% { transform: translate(.75em, -.08em) rotate(-4deg); }
+  71% { transform: translateX(.49em) rotate(-4deg); }
+  80% { transform: translate(.18em, -.04em) rotate(2deg); }
+  86% { transform: none; transform-origin: 15% 100%; }
+  93% { transform: rotate(-6deg); transform-origin: 15% 100%; }
+  100% { opacity: 1; transform: none; transform-origin: 15% 100%; }
+}
+/* Six uppercase Ds in regular Arial occupy 4.333em. */
+@keyframes entrance-repeat {
+  from { max-width: 0; }
+  to { max-width: 4.34em; }
+}
+@keyframes entrance-make-room {
+  from { max-width: 0; padding-left: 0; }
+  to { max-width: 3.2em; padding-left: .66em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrance-design, .entrance-echo > span, .entrance-code-slot, .entrance-code { animation: none; }
+  .entrance-echo, .entrance-code-slot { display: none; }
 }

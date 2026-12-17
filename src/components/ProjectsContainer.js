@@ -333,7 +333,7 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  if (projects.length === 0) {
+  if (!withIntro && projects.length === 0) {
     return <div className="projects-loading">Loading_</div>;
   }
 
