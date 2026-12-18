@@ -1,11 +1,22 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useParams, useNavigationType, Link } from 'react-router-dom';
 import posthog from 'posthog-js';
 import CaseStudyModel from '../models/CaseStudyModel';
 import CaseStudyPresenter from '../presenters/CaseStudyPresenter';
 import Footer from './Footer';
 import SEO from './SEO';
+import CaseStudyVisual from './CaseStudyVisual';
+import UpkeptWorkflow from './UpkeptWorkflow';
 import './CaseStudy.css';
+
+// Keep existing line breaks, acronyms, and standalone "I" in section titles.
+function sentenceCase(title) {
+  return title.split(/(<br\s*\/?>)/i).map((part, index) => {
+    if (index % 2) return part;
+    return part.replace(/\b[A-Z][a-z]+/g, word => word.toLowerCase())
+      .replace(/^(\s*(?:\d+\.\s*)?)([a-z])/, (_, prefix, letter) => prefix + letter.toUpperCase());
+  }).join('');
+}
 
 function CaseStudy() {
   const [study, setStudy] = useState(null);
@@ -13,8 +24,13 @@ function CaseStudy() {
   const [notFound, setNotFound] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const { id } = useParams();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const navigationType = useNavigationType();
+  useLayoutEffect(() => {
+    if (navigationType === 'PUSH') {
+      document.body.scrollTo({ top: 0, behavior: 'instant' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [id, navigationType]);
   const sectionsRef = useRef([]);
   const startTimeRef = useRef(null);
   const sectionViewTimesRef = useRef({});
@@ -76,16 +92,12 @@ function CaseStudy() {
   }, [id]);
 
   useEffect(() => {
-    const sections = sectionsRef.current;
-    if (!('IntersectionObserver' in window)) {
-      sections.forEach(s => { if (s) s.classList.add('visible'); });
-      return;
-    }
-
+    if (!study || study.id !== id || !('IntersectionObserver' in window)) return;
+    const sections = sectionsRef.current.slice();
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
+          entry.target.classList.add('cs-entered');
           const idx = sections.indexOf(entry.target);
           const title = study?.sections[idx]?.title || `Section ${idx + 1}`;
           if (!sectionViewTimesRef.current[idx]) {
@@ -106,10 +118,10 @@ function CaseStudy() {
           }
         }
       });
-    }, { rootMargin: '50px', threshold: 0.1 });
+    }, { threshold: 0 });
 
-    sections.forEach(s => { if (s) { s.classList.add('visible'); observer.observe(s); } });
-    return () => { sections.forEach(s => { if (s) observer.unobserve(s); }); };
+    sections.forEach(section => { if (section) observer.observe(section); });
+    return () => observer.disconnect();
   }, [study, id]);
 
   if (notFound) return (
@@ -121,14 +133,25 @@ function CaseStudy() {
   if (!study)   return <div className="cs-message cs-message--loading">Loading_</div>;
 
   const renderMedia = (media) => {
-    if (!media?.src) return null;
+    if (!media?.src || media.src.endsWith('/')) return null;
     if (media.type === 'image') {
+      if (media.caption) return (
+        <figure className="cs-screenshot">
+          <a href={media.src}>
+            <img className="cs-media" src={media.src} alt={media.alt} width={media.width}
+              height={media.height} loading="lazy" decoding="async" />
+          </a>
+          <figcaption>{media.caption}</figcaption>
+        </figure>
+      );
       return <img src={media.src} alt={media.alt || ''} className="cs-media" />;
     }
     if (media.type === 'video') {
       return (
         <video
           className="cs-media cs-media--video"
+          aria-label={media.alt || undefined}
+          poster={media.poster}
           autoPlay muted loop playsInline
           webkit-playsinline="true"
           preload="metadata"
@@ -144,6 +167,8 @@ function CaseStudy() {
 
   const BRIEF = [
     { key: 'Client',  val: study.client },
+    { key: 'Design team', val: study.team },
+    { key: 'Industry', val: study.industry },
     { key: 'Website', val: study.website && (
       <a href={study.website}>{new URL(study.website).hostname}</a>
     ) },
@@ -152,11 +177,12 @@ function CaseStudy() {
     { key: 'Process', val: study.process },
   ];
 
+  const nextStudyUrl = nextStudy && `/case-study/${nextStudy.id}`;
   const seoTitle = `${study.title} — Case Study by Mia Liu`;
   const seoDescription = `${study.description} — Product design case study by Mia Liu, Product Designer at Netlight.`;
 
   return (
-    <div className="case-study">
+    <div className="case-study" data-study={study.id}>
       <SEO
         title={seoTitle}
         description={seoDescription}
@@ -164,27 +190,14 @@ function CaseStudy() {
         ogImage="https://mialiu.se/logo.png"
       />
 
-      {/* ── Sticky nav ─────────────────────────────────────────────────── */}
-      <div className="cs-inner">
-        <nav className="cs-nav">
-          <Link
-            to="/"
-            className="cs-back"
-            onClick={(e) => {
-              e.preventDefault();
-              if (location.state?.fromPortfolio) {
-                navigate(-1);
-              } else {
-                navigate('/');
-              }
-            }}
-          >GOOOOOOO BACK_</Link>
-        </nav>
-      </div>
+      <nav className="cs-nav top-nav" aria-label="Case study navigation">
+        <Link to="/" className="nav-item">Home</Link>
+        {nextStudyUrl && <Link to={nextStudyUrl} className="nav-item">Next Case Study</Link>}
+      </nav>
 
       {/* ── Header: title + metadata ────────────────────────────────────── */}
-      <div className="cs-inner">
-        <header className="cs-header">
+      <header className="cs-header">
+        <div className="cs-inner">
           <div className="cs-header-text">
             <h1 className="cs-title">{study.title}</h1>
             <p className="cs-desc">{study.description}</p>
@@ -197,8 +210,8 @@ function CaseStudy() {
               </div>
             ))}
           </div>
-        </header>
-      </div>
+        </div>
+      </header>
 
       {/* ── Hero media — full bleed ─────────────────────────────────────── */}
       {(study.videoSrc || study.imageSrc) && (
@@ -236,61 +249,47 @@ function CaseStudy() {
         <div className="cs-content">
 
           {study.sections.map((section, index) => {
-            const isFullWidth =
-              (!section.title || section.title.trim() === '') &&
-              (!section.paragraphs || section.paragraphs.length === 0);
+            if (section.interactive === 'upkept-workflow') {
+              return <UpkeptWorkflow key={section.interactive} />;
+            }
+            const paragraphs = (section.paragraphs || []).filter(p => p.trim());
+            const title = section.title?.trim();
+            const hasCopy = title || paragraphs.length > 0;
+            const hasGallery = Boolean(section.gallery?.length);
+            const media = hasGallery ? section.gallery.map(slide => slide.type === 'video' ? (
+              <video key={slide.src} className="cs-media" src={slide.src} aria-label={slide.alt}
+                poster={slide.poster} controls playsInline preload={slide.poster ? 'none' : 'metadata'} />
+            ) : (
+              <a key={slide.src} href={slide.src}>
+                <img className="cs-media" src={slide.src} alt={slide.alt} width={slide.width} height={slide.height} />
+              </a>
+            )) : renderMedia(section.media);
+            if (!hasCopy && !media) return null;
 
             return (
-              <div
-                key={index}
-                className={`cs-section${isFullWidth ? ' cs-section--full' : ''}`}
+              <section
+                key={study.id + index}
+                className={hasCopy ? 'cs-section' : 'cs-section cs-section--full'}
                 ref={el => (sectionsRef.current[index] = el)}
-                id={toAnchorId(section.title)}
+                id={toAnchorId(title) || undefined}
               >
-                {!isFullWidth && (
-                  <>
-                    <h2
-                      className="cs-section-title"
-                      dangerouslySetInnerHTML={{ __html: section.title }}
-                    />
-                    <div className="cs-section-text">
-                      {section.paragraphs.map((p, i) => (
-                        <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
-                      ))}
-                    </div>
-                    {section.media && (
-                      <div className="cs-section-media">
-                        {renderMedia(section.media)}
-                      </div>
+                {hasCopy && (
+                  <div className="cs-section-text">
+                    {title && (
+                      <h2 className="cs-section-title" dangerouslySetInnerHTML={{ __html: sentenceCase(title) }} />
                     )}
-                  </>
-                )}
-                {isFullWidth && section.media && (
-                  <div className="cs-section-media">
-                    {renderMedia(section.media)}
+                    {paragraphs.map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: p }} />)}
                   </div>
                 )}
-              </div>
+                <div className={hasGallery ? 'cs-section-gallery' : 'cs-section-media'}>
+                  {media || <CaseStudyVisual study={study} section={section} />}
+                </div>
+              </section>
             );
           })}
 
-          {/* ── Credits ──────────────────────────────────────────────── */}
-          {study.credits?.length > 0 && (
-            <div className="cs-credits">
-              <span className="cs-section-title">Credits</span>
-              <ul>
-                {study.credits.map((credit, i) => (
-                  <li key={i}>{credit}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
           {/* ── Footer ───────────────────────────────────────────────── */}
-          <Footer
-            nextCaseStudy={nextStudy}
-            nextCaseStudyLink={nextStudy ? `/case-study/${nextStudy.id}` : null}
-          />
+          <Footer animated />
         </div>
       </div>
     </div>

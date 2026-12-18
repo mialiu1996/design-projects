@@ -113,6 +113,8 @@
   }
   .work-sequence:not([data-squeezing]):not([data-docked]) .hero-canvas canvas {
     clip-path: none;
+    /* p5 sets touch-action: none inline after setup. Allow swipes and taps here. */
+    touch-action: pan-y pinch-zoom !important;
   }
   .work-sequence > .projects-section { padding: 0; }
   .work-sequence .projects-list { border: 0; }
@@ -205,91 +207,92 @@
 body:has(.home-entrance) { overflow: hidden; }
 
 .entrance-line {
-  --design-jump: 480ms;
-  --design-growth: 1.2s;
-  --code-cue: calc(var(--design-jump) + var(--design-growth) + 100ms);
-  --walk-duration: 850ms;
-  --laugh-cue: calc(var(--code-cue) + var(--walk-duration));
+  /* Six capital Ds in the wordmark's Arial face. */
+  --pull-length: 4.333em;
+  --word-gap: .65em;
+  --contact: calc(0em - var(--word-gap));
+  --grip: calc(var(--contact) - var(--pull-length));
+  --walk: 600ms;
+  --code-in: calc(var(--walk) + 1s);
+  --approach: calc(var(--code-in) + var(--walk) + 120ms);
+  --pull: calc(var(--approach) + 600ms);
+  --pull-time: 950ms;
+  --release: calc(var(--pull) + var(--pull-time));
+  --laugh: calc(var(--release) + 480ms);
+  --tug-ease: cubic-bezier(.45, .05, .3, 1);
   display: flex;
   align-items: baseline;
+  gap: var(--word-gap);
   white-space: nowrap;
   font: 400 clamp(22px, 5vw, 64px)/1.12 Arial, sans-serif;
 }
-.entrance-design {
+.entrance-design, .entrance-code {
   display: inline-flex;
-  --laugh-tilt: 3deg;
-  animation: entrance-jump var(--design-jump) both,
-    entrance-laugh 480ms ease-in-out var(--laugh-cue);
+  transform-origin: center bottom;
+}
+.entrance-design {
+  --from: -2.5em;
+  --tilt: -2deg;
+  animation: entrance-walk var(--walk) ease-in-out backwards,
+    entrance-laugh 400ms ease-in-out var(--laugh);
 }
 .entrance-echo {
-  display: inline-flex;
-  padding-block: .5em;
-  margin-block: -.5em;
-  overflow: hidden;
-  animation: entrance-repeat var(--design-growth) steps(6, end) var(--design-jump) both;
+  width: var(--pull-length);
+  animation: entrance-reveal var(--pull-time) var(--tug-ease) both var(--pull);
 }
-.entrance-echo > span {
-  flex: none;
-  transform-origin: 50% 90%;
-  animation: entrance-letter-hop 330ms cubic-bezier(.22, 1, .36, 1) both;
-  animation-delay: calc(var(--design-jump) + var(--beat) * var(--design-growth) / 6);
-}
-.entrance-echo > span:nth-child(even) { --tilt: 8deg; }
-@keyframes entrance-letter-hop {
-  0% { opacity: 0; transform: scale(1.13, .72); }
-  38% { opacity: 1; transform: translateY(-.29em) rotate(var(--tilt, -8deg)) scale(.95, 1.07); }
-  72% { transform: scale(1.06, .92); }
-  100% { opacity: 1; transform: none; }
-}
-.entrance-code-slot {
-  display: flex;
-  animation: entrance-make-room 200ms ease-out var(--code-cue) both;
+.entrance-stem {
+  animation: entrance-grow var(--pull-time) var(--tug-ease) both var(--pull);
 }
 .entrance-code {
-  --laugh-tilt: -5deg;
-  animation: entrance-walk var(--walk-duration) ease-in-out var(--code-cue) both,
-    entrance-laugh 480ms ease-in-out calc(var(--laugh-cue) + 90ms);
+  --from: 2.5em;
+  --tilt: 2deg;
+  transform-origin: left bottom;
+  animation: entrance-walk var(--walk) ease-in-out backwards var(--code-in),
+    entrance-approach 600ms ease-in-out var(--approach),
+    entrance-pull var(--pull-time) var(--tug-ease) var(--pull),
+    entrance-return 480ms ease-in-out var(--release),
+    entrance-laugh 400ms ease-in-out calc(var(--laugh) + 50ms);
 }
-.entrance-design, .entrance-code {
-  transform-origin: center bottom;
+@keyframes entrance-walk {
+  0% { opacity: 0; transform: translateX(var(--from)); }
+  24% { opacity: 1; transform: translate(calc(var(--from) * .74), -.10em) rotate(-3deg); }
+  48% { transform: translateX(calc(var(--from) * .48)) rotate(2deg); }
+  72% { transform: translate(calc(var(--from) * .23), -.08em) rotate(-2deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes entrance-approach {
+  0% { transform: none; }
+  28% { transform: translate(calc(var(--grip) * .3), -.08em) rotate(-3deg); }
+  56% { transform: translateX(calc(var(--grip) * .65)) rotate(2deg); }
+  78% { transform: translate(calc(var(--grip) * .9), -.05em) rotate(-2deg); }
+  92%, 100% { transform: translateX(var(--grip)) rotate(-4deg); }
+}
+/* Code's leading edge and the end of Design travel the same distance together. */
+@keyframes entrance-pull {
+  from { transform: translateX(var(--grip)) rotate(-4deg); }
+  to { transform: translateX(var(--contact)) rotate(4deg); }
+}
+@keyframes entrance-grow {
+  from { transform: translateX(calc(0em - var(--pull-length))); }
+  to { transform: none; }
+}
+@keyframes entrance-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes entrance-return {
+  0% { transform: translateX(var(--contact)) rotate(4deg); }
+  34% { transform: translate(-.42em, -.09em) rotate(-3deg); }
+  65% { transform: translateX(-.2em) rotate(2deg); }
+  84% { transform: translate(-.08em, -.04em); }
+  100% { transform: none; }
 }
 @keyframes entrance-laugh {
   0%, 100% { transform: none; }
-  16% { transform: rotate(var(--laugh-tilt)) scale(1.035, .83); }
-  34% { transform: translateY(-.18em) scale(.99, 1.06); }
-  55% { transform: rotate(var(--laugh-tilt)) scale(1.025, .88); }
-  74% { transform: translateY(-.1em) scale(1, 1.035); }
-}
-@keyframes entrance-jump {
-  0% { opacity: 0; transform: translateY(1.4em) scale(.95, 1.08); animation-timing-function: ease-out; }
-  32% { opacity: 1; transform: translateY(-.52em); animation-timing-function: ease-in; }
-  53% { transform: scale(1.09, .84); animation-timing-function: ease-out; }
-  70% { transform: translateY(-.14em); animation-timing-function: ease-in; }
-  85%, 100% { opacity: 1; transform: none; }
-}
-@keyframes entrance-walk {
-  0% { opacity: 0; transform: translateX(2.4em) rotate(7deg); }
-  12% { opacity: 1; transform: translate(2em, -.09em) rotate(-5deg); }
-  23% { transform: translateX(1.68em) rotate(-5deg); }
-  36% { transform: translate(1.35em, -.09em) rotate(5deg); }
-  47% { transform: translateX(1.1em) rotate(5deg); }
-  60% { transform: translate(.75em, -.08em) rotate(-4deg); }
-  71% { transform: translateX(.49em) rotate(-4deg); }
-  80% { transform: translate(.18em, -.04em) rotate(2deg); }
-  86% { transform: none; transform-origin: 15% 100%; }
-  93% { transform: rotate(-6deg); transform-origin: 15% 100%; }
-  100% { opacity: 1; transform: none; transform-origin: 15% 100%; }
-}
-/* Six uppercase Ds in regular Arial occupy 4.333em. */
-@keyframes entrance-repeat {
-  from { max-width: 0; }
-  to { max-width: 4.34em; }
-}
-@keyframes entrance-make-room {
-  from { max-width: 0; padding-left: 0; }
-  to { max-width: 3.2em; padding-left: .66em; }
+  18%, 58% { transform: rotate(var(--tilt)) scale(1.015, .96); }
+  36%, 76% { transform: translateY(-.065em) rotate(calc(0deg - var(--tilt))); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .entrance-design, .entrance-echo > span, .entrance-code-slot, .entrance-code { animation: none; }
-  .entrance-echo, .entrance-code-slot { display: none; }
+  .entrance-design, .entrance-code, .entrance-stem, .entrance-echo { animation: none; }
+  .entrance-echo { display: none; }
 }

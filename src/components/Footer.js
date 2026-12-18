@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import FooterWordmark from './FooterWordmark';
 import './Footer.css';
 
 const CONNECT_LINKS = [
@@ -10,17 +11,9 @@ const CONNECT_LINKS = [
   { label: 'Creative coding', url: 'https://openprocessing.org/user/402146?view=sketches' },
 ];
 
-function Footer({ nextCaseStudy, nextCaseStudyLink }) {
+function Footer({ animated = false }) {
   return (
-    <footer className="app-footer">
-      {nextCaseStudy && nextCaseStudyLink && (
-        <div className="next-case-study-container">
-          <Link to={nextCaseStudyLink} className="next-case-study-link">
-            Next Case Study: {nextCaseStudy.title} →
-          </Link>
-        </div>
-      )}
-
+    <footer className={animated ? 'app-footer app-footer--animated' : 'app-footer'}>
       <div className="footer-grid">
         <div className="footer-col">
           <span className="footer-col-header">◼ Contact</span>
@@ -39,6 +32,7 @@ function Footer({ nextCaseStudy, nextCaseStudyLink }) {
 
       </div>
 
+      {animated && <FooterWordmark />}
       <div className="footer-bottom-row">
         <span className="copyright-text">Copyright belongs to Mia</span>
         <Link to="/about" className="footer-link">About</Link>

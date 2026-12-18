@@ -1,0 +1,444 @@
+{
+  "nodes": [
+    {
+      "id": "jira",
+      "label": "Jira",
+      "x": 160,
+      "y": 70,
+      "step": null,
+      "group": "Source",
+      "title": "Jira",
+      "description": "Where the work starts. A ticket's description and success criteria become the intent, and design QA later checks each criterion.",
+      "tools": [
+        "Atlassian MCP (read)"
+      ],
+      "outputs": [
+        "Ticket text and success criteria",
+        "Status of build stories"
+      ],
+      "example": "ENG-2051: mobile lists need search, filter and sort.",
+      "rule": "Read-only. The agent quotes the ticket; it doesn't rewrite it.",
+      "subtitle": "tickets · criteria"
+    },
+    {
+      "id": "ph",
+      "label": "PostHog",
+      "x": 470,
+      "y": 70,
+      "step": null,
+      "group": "Source · read-only MCP",
+      "title": "PostHog",
+      "description": "Real usage, queried live. Numbers land in evidence files with the query, then get cited in the intent, the hypotheses and design QA.",
+      "tools": [
+        "PostHog MCP (execute-sql)",
+        "upkept-users-ingest"
+      ],
+      "outputs": [
+        "evidence/analytics-*.md",
+        "numbers cited in intent",
+        "events for each hypothesis"
+      ],
+      "example": "Dispatch's unassigned list: median 74 items, p90 191, loading 50 at a time.",
+      "rule": "Never create or change anything in PostHog. Query, cite, flag the caveats.",
+      "subtitle": "MCP · read-only"
+    },
+    {
+      "id": "sb",
+      "label": "Storybook",
+      "x": 810,
+      "y": 70,
+      "step": null,
+      "group": "Source · design system",
+      "title": "Storybook",
+      "description": "The AI reads the design system. A generated catalogue of every component, its variants, props and usage rules is shipped inside the upkept-designer plugin.",
+      "tools": [
+        "upkept-designer",
+        "Storybook catalogue",
+        "tokens.json"
+      ],
+      "outputs": [
+        "the right component and props",
+        "gaps flagged as new asks"
+      ],
+      "example": "The demo's chip row and filter sheet come from catalogue components, not hand-drawn UI.",
+      "rule": "Tokens, not values. If nothing fits, flag a design-system gap; never invent one.",
+      "subtitle": "design system"
+    },
+    {
+      "id": "prodR",
+      "label": "Prod repo",
+      "x": 1090,
+      "y": 70,
+      "step": null,
+      "group": "Source · read-only",
+      "title": "Prod repo",
+      "description": "A read-only clone of the shipped app. sync-reference extracts its components, data contracts and endpoints into reference/.",
+      "tools": [
+        "sync-reference",
+        "upkept-business-rules"
+      ],
+      "outputs": [
+        "reference/component-inventory.md",
+        "reference/data-contracts.md",
+        "business rules"
+      ],
+      "example": "Finds the list pages by 50, so search has to hit the server.",
+      "rule": "The design repo never writes to the app clone.",
+      "subtitle": "read-only clone"
+    },
+    {
+      "id": "intent",
+      "label": "Intent",
+      "x": 160,
+      "y": 245,
+      "step": 1,
+      "group": "Step 1 · design repo",
+      "title": "Intent",
+      "description": "Problem, users, job and success criteria, captured before any design.",
+      "tools": [
+        "specs-to-intent",
+        "upkept-users"
+      ],
+      "outputs": [
+        "plan/<ticket>/intent.md"
+      ],
+      "example": "Who: chief engineers in morning triage. Job: find the work they need in a long list.",
+      "rule": "Cite or flag. Every claim traces to a source, or is marked [assumption] or [open].",
+      "subtitle": "specs-to-intent"
+    },
+    {
+      "id": "refine",
+      "label": "Refinement",
+      "x": 420,
+      "y": 245,
+      "step": 2,
+      "group": "Step 2 · design repo",
+      "title": "Refinement",
+      "description": "A Jira-ready description: scope, acceptance criteria, dependencies, and the open questions carried forward.",
+      "tools": [
+        "intent-to-refinement"
+      ],
+      "outputs": [
+        "plan/<ticket>/refinement.md"
+      ],
+      "example": "Whether filters carry between To do and Dispatch stays [open] until refinement decides.",
+      "rule": "Open questions stay open. No tidy guesses.",
+      "subtitle": "intent-to-refinement"
+    },
+    {
+      "id": "options",
+      "label": "Options",
+      "x": 680,
+      "y": 245,
+      "step": 3,
+      "group": "Step 3 · design repo",
+      "title": "Options",
+      "description": "At least three genuinely different approaches, each with a testable hypothesis and the PostHog event that would prove it.",
+      "tools": [
+        "intent-to-specs"
+      ],
+      "outputs": [
+        "design/<ticket>/design-requirements.md",
+        "design/<ticket>/design-solution.md"
+      ],
+      "example": "“We believe the users would…” plus the event that measures it, per option.",
+      "rule": "Options, not proposals. No strawmen.",
+      "subtitle": "intent-to-specs"
+    },
+    {
+      "id": "demo",
+      "label": "Expo demo",
+      "x": 940,
+      "y": 245,
+      "step": 4,
+      "group": "Step 4 · design repo",
+      "title": "Expo demo",
+      "description": "The chosen option, built in the Expo demo app from Storybook components. It runs on a phone through Expo Go, with controls for role, connection and data.",
+      "tools": [
+        "upkept-designer",
+        "build-demo-app.js",
+        "Puppeteer walks"
+      ],
+      "outputs": [
+        "demo-app/features/<ticket>",
+        "demo-app/verify/*.test.js"
+      ],
+      "example": "Puppeteer walks check the demo does what the spec says.",
+      "rule": "Storybook components only. No hand-rolled dots, dividers or raw colours.",
+      "subtitle": "upkept-designer"
+    },
+    {
+      "id": "cross",
+      "label": "Cross-check",
+      "x": 940,
+      "y": 365,
+      "step": 5,
+      "group": "Step 5 · design repo",
+      "title": "Cross-check",
+      "description": "Checks the direction against decisions, research, constraints, the role matrix, tokens and the shipped app.",
+      "tools": [
+        "design-crosscheck",
+        "sync-reference"
+      ],
+      "outputs": [
+        "plan/<ticket>/crosscheck-*.md",
+        "conflicts recorded as [open]"
+      ],
+      "example": "Catches clashes with what's shipped before engineering does.",
+      "rule": "A cross-check that finds only agreement hasn't been run properly.",
+      "subtitle": "design-crosscheck"
+    },
+    {
+      "id": "qa",
+      "label": "Design QA",
+      "x": 680,
+      "y": 365,
+      "step": 6,
+      "group": "Step 6 · design repo",
+      "title": "Design QA",
+      "description": "Scenario-based QA of the spec and the demo, before any product code. It uses personas, live PostHog data, the Jira criteria, a Storybook guideline check, an axe scan in both themes and a glossary check.",
+      "tools": [
+        "upkept-design-qa",
+        "design-qa",
+        "upkept-users-digest"
+      ],
+      "outputs": [
+        "design/<ticket>/qa/report.html",
+        "results.json",
+        "evidence/"
+      ],
+      "example": "ENG-2136: 7 of 11 criteria met; light-theme contrast and a Spanish grammar error found before handoff.",
+      "rule": "QA produces findings. It doesn't authorise changes; Mia decides.",
+      "subtitle": "upkept-design-qa"
+    },
+    {
+      "id": "handoff",
+      "label": "Handoff",
+      "x": 420,
+      "y": 365,
+      "step": 7,
+      "group": "Step 7 · design repo",
+      "title": "Handoff",
+      "description": "One folder per ticket: a README header, a spec that tags every component [reuse], [change], [new] or [BE], acceptance steps, and a live guide.",
+      "tools": [
+        "dev-handoff"
+      ],
+      "outputs": [
+        "deliverable-front-end/<ticket>/README.md",
+        "spec.md",
+        "acceptance.md",
+        "guide/"
+      ],
+      "example": "Status goes draft-for-review → ready, then merges to main.",
+      "rule": "Reuse is named, novelty is declared. Never quietly invent a component or a field.",
+      "subtitle": "dev-handoff"
+    },
+    {
+      "id": "mcp",
+      "label": "upkept-design MCP",
+      "x": 420,
+      "y": 545,
+      "step": 8,
+      "group": "Step 8 · bridge",
+      "title": "upkept-design MCP",
+      "description": "Serves ready handoffs from main to any engineer's agent, through the upkept-designer plugin.",
+      "tools": [
+        "get_design",
+        "get_acceptance",
+        "list_designs"
+      ],
+      "outputs": [
+        "the spec, components, demo and skills for a ticket",
+        "what done looks like"
+      ],
+      "example": "/plugin install upkept-designer@upkept-design",
+      "rule": "Never resolve an [open] item in code. List it back to design.",
+      "subtitle": "get_design"
+    },
+    {
+      "id": "build",
+      "label": "Build",
+      "x": 810,
+      "y": 545,
+      "step": 9,
+      "group": "Step 9 · prod repo",
+      "title": "Build",
+      "description": "The engineer's agent fetches the design, checks component props in the Storybook catalogue, and builds with the same components the demo used.",
+      "tools": [
+        "upkept-designer",
+        "design-from-ticket",
+        "review-design",
+        "audit-ui"
+      ],
+      "outputs": [
+        "a pull request in the prod repo"
+      ],
+      "example": "audit-ui checks the PR against the scenarios, the guidelines and WCAG 2.2 AA before merge.",
+      "rule": "Use only the components and paths the spec names.",
+      "subtitle": "prod repo · PR"
+    },
+    {
+      "id": "stage",
+      "label": "Stage QA",
+      "x": 1090,
+      "y": 545,
+      "step": 10,
+      "group": "Step 10 · staging",
+      "title": "Stage QA",
+      "description": "Tests the built feature on a verified staging build against acceptance.md. Then PostHog measures the hypothesis after launch.",
+      "tools": [
+        "stage-qa"
+      ],
+      "outputs": [
+        "executed cases with evidence",
+        "a prioritised To-improve table",
+        "a scoped recommendation"
+      ],
+      "example": "Closes the loop back to PostHog.",
+      "rule": "A local demo doesn't prove staging behaviour.",
+      "subtitle": "stage-qa"
+    }
+  ],
+  "edges": [
+    {
+      "source": "jira",
+      "target": "intent",
+      "path": "M160,97 L160,218",
+      "label": "ticket",
+      "labelPosition": [
+        172,
+        160
+      ]
+    },
+    {
+      "source": "ph",
+      "target": "intent",
+      "path": "M430,97 C430,170 220,170 220,218",
+      "label": "usage evidence",
+      "labelPosition": [
+        262,
+        168
+      ]
+    },
+    {
+      "source": "ph",
+      "target": "options",
+      "path": "M510,97 C510,170 640,170 640,218",
+      "label": "hypothesis events",
+      "labelPosition": [
+        520,
+        168
+      ]
+    },
+    {
+      "source": "sb",
+      "target": "demo",
+      "path": "M850,97 C850,170 920,170 920,218",
+      "label": "components · props",
+      "labelPosition": [
+        860,
+        158
+      ]
+    },
+    {
+      "source": "sb",
+      "target": "qa",
+      "path": "M804,97 L804,343 Q804,365 775,365",
+      "label": "guideline check",
+      "labelPosition": [
+        700,
+        310
+      ]
+    },
+    {
+      "source": "sb",
+      "target": "build",
+      "path": "M816,97 L816,518",
+      "label": "upkept-designer skill",
+      "labelPosition": [
+        822,
+        470
+      ]
+    },
+    {
+      "source": "prodR",
+      "target": "cross",
+      "path": "M1130,97 C1170,200 1170,365 1035,365",
+      "label": "sync-reference",
+      "labelPosition": [
+        1080,
+        190
+      ]
+    },
+    {
+      "source": "intent",
+      "target": "refine",
+      "path": "M255,245 L325,245"
+    },
+    {
+      "source": "refine",
+      "target": "options",
+      "path": "M515,245 L585,245"
+    },
+    {
+      "source": "options",
+      "target": "demo",
+      "path": "M775,245 L845,245"
+    },
+    {
+      "source": "demo",
+      "target": "cross",
+      "path": "M940,272 L940,338"
+    },
+    {
+      "source": "cross",
+      "target": "qa",
+      "path": "M845,365 L775,365"
+    },
+    {
+      "source": "qa",
+      "target": "handoff",
+      "path": "M585,365 L515,365"
+    },
+    {
+      "source": "handoff",
+      "target": "mcp",
+      "path": "M420,392 L420,518",
+      "label": "ready · merged to main",
+      "labelPosition": [
+        432,
+        470
+      ]
+    },
+    {
+      "source": "mcp",
+      "target": "build",
+      "path": "M515,545 L715,545",
+      "label": "get_design · get_acceptance",
+      "labelPosition": [
+        520,
+        535
+      ]
+    },
+    {
+      "source": "build",
+      "target": "stage",
+      "path": "M905,545 L995,545",
+      "label": "staging build",
+      "labelPosition": [
+        912,
+        535
+      ]
+    },
+    {
+      "source": "stage",
+      "target": "ph",
+      "path": "M1185,545 H1195 V14 H470 V43",
+      "label": "post-launch measurement",
+      "labelPosition": [
+        625,
+        28
+      ]
+    }
+  ]
+}

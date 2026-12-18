@@ -263,7 +263,7 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
     return () => { refs.forEach(ref => { if (ref) observer.unobserve(ref); }); };
   }, [projects, isMobile, selectedTag]);
 
-  // Track the topmost visible project to drive the sidebar index highlight
+  // Highlight the first project crossing the center of the viewport in the index.
   useEffect(() => {
     if (isMobile || projects.length === 0) return;
 
@@ -272,7 +272,17 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
       projects.filter(p => p.category === cat.key)
     );
 
-    const observer = new IntersectionObserver((entries) => {
+    let observer;
+    const trackCenter = () => {
+      observer?.disconnect();
+      visibleIds.clear();
+      const inset = Math.max(0, Math.floor(window.innerHeight / 2) - 1);
+      observer = new IntersectionObserver(onIntersection, {
+        rootMargin: `-${inset}px 0px -${inset}px 0px`,
+      });
+      document.querySelectorAll('[data-project-id]').forEach(el => observer.observe(el));
+    };
+    const onIntersection = (entries) => {
       entries.forEach(entry => {
         const id = entry.target.dataset.projectId;
         if (entry.isIntersecting) visibleIds.add(id);
@@ -280,14 +290,14 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
       });
       const active = allProjectsOrdered.find(p => visibleIds.has(String(p.id)));
       setActiveProjectId(active ? active.id : null);
-    }, {
-      rootMargin: '0px 0px -40% 0px',
-      threshold: 0,
-    });
-
-    document.querySelectorAll('[data-project-id]').forEach(el => observer.observe(el));
-    return () => observer.disconnect();
-  }, [projects, isMobile]);
+    };
+    trackCenter();
+    window.addEventListener('resize', trackCenter);
+    return () => {
+      window.removeEventListener('resize', trackCenter);
+      observer.disconnect();
+    };
+  }, [projects, isMobile, selectedTag]);
 
   // Keep active index item in view within the sticky sidebar list
   useEffect(() => {

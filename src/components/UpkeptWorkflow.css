@@ -1,0 +1,14 @@
+.upkept-workflow {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  background: #131416;
+  scroll-snap-align: start;
+}
+
+.upkept-workflow iframe {
+  display: block;
+  width: 100%;
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100dvh - var(--nav-h));
+  border: 0;
+}

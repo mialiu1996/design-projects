@@ -11,6 +11,178 @@ class CaseStudyModel {
         videoSrc: `${process.env.PUBLIC_URL}/media/videos/jakob-olme-ulmestrand.mp4`,
         sections: [],
       },
+      'upkept-asset': {
+        id: 'upkept-asset',
+        title: 'Upkept Asset',
+        client: 'Odevo',
+        team: '9 designers across Sweden, Finland, the UK and the US, each embedded in a dedicated product team',
+        industry: 'Residential property management',
+        role: 'Product Designer, mobile app',
+        time: 'September – December 2026',
+        process: 'Field research → Problem definition → Prototyping → Design QA → Engineering handoff',
+        description: 'A mobile app for the crews who assign, carry out and track repairs in residential buildings.',
+        videoSrc: `${process.env.PUBLIC_URL}/media/videos/upkept-asset-cover.mp4`,
+        sections: [
+          {
+            title: 'Who are the users?',
+            paragraphs: [
+              'I led mobile design for Odevo’s property maintenance teams. My team visited <strong>10 sites in Miami</strong> and conducted <strong>2 stakeholder interviews</strong> to understand how repairs move from assignment to completion.',
+              'Chief engineers have to spot urgent jobs while handling repairs of their own. Technicians can reach a pump in a basement and lose the signal they need to look up its history or log the repair.',
+            ],
+            cards: [
+              { title: 'Chief engineer', detail: 'Who can take this repair, and which of my own jobs needs attention first?' },
+              { title: 'Technician', detail: 'Which unit am I fixing, and can I record the work while I’m offline?' },
+            ],
+          },
+          {
+            title: 'What are the key problems?',
+            paragraphs: [
+              'I used PostHog to analyse mobile sessions and sync errors. In the November baseline, usage peaked at <strong>8 am</strong> and the median session lasted <strong>3.1 minutes</strong>.',
+              'About <strong>7,500 sync failures</strong> affected 30 people. When the signal dropped, crews needed to see which updates were still waiting to reach the Back Office web app.',
+            ],
+            cards: [
+              { title: 'Weak internet', detail: 'Log a repair in the basement, even when the signal drops.' },
+              { title: 'Work faster', detail: 'Find the next job in a queue that loads 50 at a time.' },
+              { title: 'Track progress', detail: 'See who owns a job and whether it is still open.' },
+              { title: 'Stay notified and in sync', detail: 'Know when a job changes and whether Back Office has the latest update.' },
+            ],
+          },
+          {
+            title: 'Help users to work faster',
+            paragraphs: [
+              'Over 30 days, the median Dispatch queue held <strong>74 unassigned jobs</strong>. One queue reached <strong>219</strong>. The app loaded only 50 at a time.',
+              'In the demo, filters narrow 73 unassigned jobs to <strong>5 results</strong>, sorted by the next due date. The same controls help crews find equipment in the asset register.',
+            ],
+            media: {
+              type: 'video', src: `${process.env.PUBLIC_URL}/media/videos/upkept-filter-sort.mp4`,
+              poster: `${process.env.PUBLIC_URL}/media/images/upkept-asset/filter-sort-poster.webp`,
+              alt: 'Demo of filtering the Dispatch queue, changing the sort order and searching the asset register.',
+            },
+          },
+          {
+            title: 'Get notified & synced!',
+            paragraphs: [
+              'I grouped <strong>7 days of activity</strong> into one inbox. Each card names the event and the job. A technician can tell a pool warning from a new assignment at a glance.',
+              'Tapping the pool warning opens the out-of-range reading. Testing revealed a missing action for chief engineers, so I added a route from an unassigned work order to Assign.',
+            ],
+            media: {
+              type: 'video', src: `${process.env.PUBLIC_URL}/media/videos/upkept-notifications.mp4`,
+              poster: `${process.env.PUBLIC_URL}/media/images/upkept-asset/notifications-poster.webp`,
+              alt: 'Upkept notifications demo showing a pool alert, an assigned exit-sign repair and the inbox in dark mode.',
+            },
+          },
+          {
+            title: 'How do I test?',
+            paragraphs: [
+              'I ran <strong>31 automated walkthroughs</strong> and documented design QA for <strong>10 features</strong>. In the add-asset demo, offline capture worked. Denying camera access exposed a dead end for technicians trying to attach a photo.',
+              'For validation after launch, I use PostHog events to check the design hypothesis. For paused repairs, the measure is the share of started orders left unchanged for <strong>more than 24 hours</strong>. The November baseline gives us a comparison.',
+            ],
+            cards: [
+              { title: 'PostHog', detail: 'Compare work-order events with the pre-launch baseline.' },
+              { title: 'Biweekly user interviews', detail: 'Ask crews to walk through recent jobs and explain where they got stuck.' },
+              { title: 'Claude skill · design-qa', detail: 'Run the demo through field scenarios, including lost signal and denied permissions.' },
+            ],
+          },
+          {
+            title: 'Agentic workflow',
+            paragraphs: [
+              'I used Claude Code to turn field notes and PostHog events into design options. I checked the evidence myself. One “Todo” event had fired just <strong>10 times</strong>, but the route behind the tab showed <strong>11,276 chief-engineer views</strong>.',
+              'I chose the designs and built <strong>8 mobile demos</strong>. Engineers could retrieve <strong>7 approved handoffs</strong> through the Model Context Protocol, each with a specification and steps to test on staging.',
+            ],
+            cards: [
+              { title: '3 days', detail: 'Time to deliver a design ticket.' },
+              { title: '1 day', detail: 'Time for front-end engineering to build a feature using the design MCP.' },
+              { title: 'Faster handoff and review', detail: 'Engineers retrieve the approved spec and review the build against the same acceptance steps.' },
+            ],
+          },
+          { interactive: 'upkept-workflow' },
+        ],
+      },
+      'canucci-branding': {
+        id: 'canucci-branding',
+        title: 'Canucci Brand & Design System',
+        client: 'Canucci AB',
+        industry: 'AI / SaaS',
+        role: 'Brand & Design System Designer',
+        time: 'April 2026 – May 2026',
+        process: 'Research → Art direction → Product testing → Design system',
+        description: 'Bringing the trust Canucci had earned with customers into its brand and product.',
+        videoSrc: `${process.env.PUBLIC_URL}/media/videos/canucci-branding.mp4`,
+        sections: [
+          {
+            title: 'A brief for two audiences',
+            paragraphs: [
+              'Collective Discovery helps people speak across organisational hierarchies. It uses deep learning and natural language processing to surface ideas that might otherwise get filtered out or lost as feedback travels up an organisation.',
+              'In customer research, I studied how two groups made decisions and what felt credible to each. Managers wanted an accurate account of a team discussion. Change leaders needed to judge whether acting on it would justify the investment.',
+            ],
+            gallery: [
+              { src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/scope.jpg`, width: 2560, height: 1572, alt: 'Collective Discovery project overview showing brand direction, design system and Insight Canvas.' },
+              { src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/squeezed-manager.jpg`, width: 2560, height: 1572, alt: 'The Squeezed Manager. Niklas Hedlund of Combitech describes the work of capturing the essence of a discussion and says the result felt spot on.' },
+              { src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/change-architect.jpg`, width: 2560, height: 1572, alt: 'The Change Architect. Helena Söderberg, HR Director at Coor, describes 30,000 as a small investment for a fairly large impact.' },
+            ],
+          },
+          {
+            title: 'Finding a place among the tools',
+            paragraphs: [
+              'Canucci AB is a Stockholm-based SaaS company backed by the Wallenberg Foundations, with clients in more than 70 countries. Early customers knew the value of Collective Discovery. The product interface and public communications still had to earn that confidence with people meeting Canucci for the first time.',
+              'I mapped competitors including Miro, Culture Amp and Viva Glint by their visual style and the promises they made. Read alongside customers’ aesthetic preferences, the map pointed to a position for Canucci: approachable enough to invite open dialogue and structured enough for leaders to trust the findings.',
+            ],
+            gallery: [
+              { src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/positioning-map.jpg`, width: 2560, height: 1572, alt: 'Positioning map placing Collective Discovery near the people-led end, between casual and enterprise visual styles.' },
+              { src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/competitor-websites.jpg`, width: 2560, height: 1572, alt: 'Competitor website references arranged around Collective Discovery, including Miro, Workleap, Lattice and Viva Glint.' },
+            ],
+          },
+          {
+            title: 'Five ways to tell the story',
+            paragraphs: [
+              'I developed five brand directions, each with a different story about how Collective Discovery helps people make decisions. To compare Navigator, Pioneer, Compass and Trailblazer, I applied each to the same finding, “Team feels excluded from decisions.”',
+              'In working sessions, stakeholders compared how each direction framed that finding, how easy it was to read and what drew attention to the next action. That gave us a shared basis for choosing the deep teal and gold direction and taking it into the product.',
+            ],
+            gallery: [
+              { src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/navigator-cover.jpg`, width: 3840, height: 2160, alt: 'Collective Discovery brand playbook cover for The Navigator, with amber-gold lettering on deep teal.' },
+            ],
+          },
+          {
+            media: { type: 'video', src: `${process.env.PUBLIC_URL}/media/videos/canucci-brand-directions.mp4`, alt: 'Collective Discovery brand direction walkthrough' },
+          },
+          {
+            title: 'A palette with a job to do',
+            paragraphs: [
+              'The final identity pairs Hidden Sapphire, a deep blue-green, with the warmth of Gilded Lily. Charade, Pale Snow and white give text and backgrounds a quieter range. Manrope Display carries the typography across sizes, while the icons pair fine outlines with solid shapes.',
+              'I gave interface feedback its own colours: pale blue for focus, red for an error and green for success. That lets gold carry the brand accent while a field or status message communicates what just happened.',
+            ],
+            media: { type: 'image', src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/palette.jpg`, alt: 'Five brand colour swatches above a separate row of error, focus and success colours.' },
+          },
+          {
+            title: 'Testing trust in the product',
+            paragraphs: [
+              'I prototyped the new identity on the Insight Canvas so real users could try it in the place where they would read findings and decide what to do next.',
+              'During demo calls, new users showed more trust in the product and engaged more readily with what they saw. That feedback helped us decide to carry the direction through to the design system and Canucci’s external communications.',
+            ],
+            media: { type: 'video', src: `${process.env.PUBLIC_URL}/media/videos/canucci-app.mp4` },
+          },
+          {
+            title: 'Bringing the brand into the design system',
+            paragraphs: [
+              'I started with the decisions that made the Navigator identity recognisable: deep teal, an amber accent and Manrope Display. In Figma, I gave the palette and type scale shared names, then defined where each belonged in the interface. Hidden Sapphire became the background for primary buttons. Pale Snow kept their labels legible, and a separate focus colour showed which control was active.',
+              'I applied those choices to reusable components. A button’s role determined its colour, its size set the spacing around its label, and its state determined what changed on hover or focus. I synced the tokens to the codebase so the team could use the same rules on the next screen.',
+            ],
+            media: { type: 'video', src: `${process.env.PUBLIC_URL}/media/videos/canucci-design-system.mp4`, alt: 'Walkthrough of the Collective Discovery design system' },
+          },
+          {
+            title: 'A design system AI can read',
+            paragraphs: [
+              'A screenshot shows what a button looks like. To explain how it works, I documented its role, size, state and optional icons alongside the Figma variants. I published the guide on Zeroheight so designers and developers could look up the same properties.',
+              'I also mapped a possible next step. With access to Figma variables and component notes, an AI coding assistant could follow a named token from a design into code. If a designer changed a button colour, the assistant could propose an update to the shared token file. A reviewer could then check the rendered component, its focus state and its documentation before accepting the change.',
+            ],
+            gallery: [
+              { src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/ai-pipeline.jpg`, width: 2560, height: 1572, alt: 'Proposed AI workflow connecting Figma variables to token updates, component generation, review and documentation.' },
+              { src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/zeroheight-guide.jpg`, width: 2560, height: 1572, alt: 'Collective Discovery’s Zeroheight guide with foundations, tokens and component reference pages.' },
+              { src: `${process.env.PUBLIC_URL}/media/images/canucci-branding/button-documentation.jpg`, width: 2560, height: 1572, alt: 'Button documentation beside the Figma variants, showing roles, sizes, states and optional icons.' },
+            ],
+          },
+        ],
+      },
       'canucci-app': {
         id: 'canucci-app',
         title: 'Canucci App',
@@ -20,7 +192,7 @@ class CaseStudyModel {
         process: 'Research → Design → Deliver',
         description: 'Redesigning the Canucci App to make it more user-friendly and engaging.',
         credits: [],
-        videoSrc: `${process.env.PUBLIC_URL}/media/videos/canucci-app.mp4`,
+        videoSrc: `${process.env.PUBLIC_URL}/media/videos/canucci-app-case-study.mp4`,
         detailedIntro: '',
         sections: [
           {
@@ -31,95 +203,6 @@ class CaseStudyModel {
             ],
             media: { type: 'image', src: `${process.env.PUBLIC_URL}/media/images/`, alt: '' },
           },
-          // {
-          //   title: 'The Problem To Solve',
-          //   paragraphs: [
-          //     "<span class='highlight'> No system.  <br /> No consistency.<br /> No clear way forward. </span>",
-          //     "Clinical trials generate massive amounts of biomarker data flowing from multiple sources — clinic sites, analysis vendors, central labs — each operating in their own systems with their own formats. Biosample Technical Experts at Bayer were spending enormous amounts of time manually coordinating this data, chasing updates, and compiling reports. The absence of an integrated system meant slow turnaround times, duplicated effort, and reduced visibility across study pipelines. Every delay in biomarker monitoring translated directly into delays in getting life-saving medicines to patients.",
-              
-          //   ],
-          //   media: { type: 'image', src: `${process.env.PUBLIC_URL}/media/images/bayer_drug.png`, alt: '' },
-          // },
-          // {
-          //   title: 'The Opportunity',
-          //   paragraphs: [
-          //     "By building a dedicated Biomarker Data Tracking System (BMDT), we could cut the time cost of each medicine study by 50% — accelerating biomarker monitoring, streamlining cross-team communication, and shortening the turnaround for analysis reports.",
-              
-          //   ],
-          //   media: { type: 'image', src: '', alt: '' },
-          // },
-          // {
-          //   title: 'How We Worked',
-          //   paragraphs: [
-          //     "<span class='highlight'> Product Discovery — Finding the Right Problems First </span> <br /> Before designing anything, I partnered with the Product Owner to run a structured discovery phase. Rather than jumping to features, we focused on a single question: what are the most impactful problems to solve? <br /> This meant interviewing Biosample Technical Experts to understand their daily workflows, pain points, and the invisible workarounds they had built to cope with broken processes. We mapped these findings to define a clear problem space and set measurable KPIs that would tell us whether BMDT was actually working. <br /> <br /> <span class='highlight'> Prioritisation & Roadmap — Turning Complexity Into a Plan </span> <br /> Drug research pipelines involve dozens of roles, data sources, and ways of working. There was no single 'correct' process we could design around. To bring structure to this complexity, I facilitated workshops with the full team to build a Q4 2025 roadmap. We broke the roadmap into 2-week sprints, sequencing work so that we tackled the highest-impact, best-understood problems first — while leaving room to adapt as we learned. <br /> <br /> <span class='highlight'> Design & Test — Fast Iterations, Real Feedback. </span> <br /> For each prioritised feature, I developed user cases and user journeys, then moved quickly into user flows and information architecture. Using the Materio UI library and Figma Make, I built interactive prototypes directly in Figma — without needing developer support. <br /> Each design iteration took less than one week from prototype to tested. I ran continuous rounds of user testing, redesigning based on what I observed until the feedback validated the design hypothesis. Speed without cutting corners — the goal was to learn fast, not ship fast. ",
-          //     "<span class='highlight'> Building the MLP — Bridging Design and Engineering </span> <br /> Once features were validated, I worked alongside developers to support implementation — reviewing builds, flagging discrepancies, and ensuring the product stayed true to the validated designs. <br /> But the most time-consuming work at this stage wasn't visual — it was data. BMDT depends on reliable, consistent data flowing from clinic sites, analysis vendors, and central labs, each using different systems and formats. I invested heavily in stakeholder engagement: speaking with users, Bayer data teams, and Biosample Operation Managers to map every data source, understand its constraints, and ensure the product was built on a solid data foundation. <br /> <br /> <span class='highlight'> Test & Refine — Staying Responsive Post-Launch </span> <br /> We established monthly group feedback sessions with users to surface issues early and capture evolving needs. Each session produced actionable points that fed directly back into the sprint cycle — keeping the team responsive without losing focus.",
-          //   ],
-          //   media: { type: 'video', src: `${process.env.PUBLIC_URL}/media/videos/bayer-design-system.mp4`, alt: '' },
-            
-          // },
-          // {
-          //   title: '',
-          //   paragraphs: [
-             
-          //   ],
-          //   media: { type: 'video', src: `${process.env.PUBLIC_URL}/media/videos/bayer-comp1.mp4`, alt: '' },
-            
-          // },
-          // {
-          //   title: '',
-          //   paragraphs: [
-             
-          //   ],
-          //   media: { type: 'video', src: `${process.env.PUBLIC_URL}/media/videos/bayer_mastertracker2.mp4`, alt: '' },
-            
-          // },
-          // {
-          //   title: 'Impacts',
-          //   paragraphs: [
-          //     "BMDT gave Biosample Technical Experts a single, reliable system to monitor biomarker data across their studies. Instead of manually chasing updates across disconnected tools, they could see the status of samples, flag issues, and communicate with stakeholders in one place. Shorter analysis report turnaround times. Faster cross-team communication. Less time spent on coordination — more time spent on science.",
-          //     ""
-          //   ],
-          //   media: { type: 'image', src: `${process.env.PUBLIC_URL}/media/images/bayer-commercial.png`, alt: '' },
-          // },
-          // {
-          //   title: 'The Hardest Parts',
-          //   paragraphs: [
-          //     "<span class='highlight'> Designing Without a Map </span> <br /> <br /> There was no consistent way that users worked. Different study teams had different processes, different data sources, and different expectations. Designing a system flexible enough to accommodate all of them — while still being simple and coherent — required holding a lot of uncertainty without letting it paralyse progress. <br /> <br /> <span class='highlight'> My approach </span>  was to stay hypothesis-driven: make explicit assumptions, test them quickly, and update based on evidence rather than consensus. This kept the team moving without pretending we had answers we didn't.",
-          //     "<span class='highlight'> Data as the Real Design Problem </span> <br /> <br />In a product like BMDT, data isn't a backend concern — it's the product. The reliability and consistency of the data users see directly determines whether they trust the system. But data was flowing from multiple external sources with no standardisation. <br /> I spent significant time working with data teams and operation managers to understand how data moved through the pipeline and where it broke down. Surfacing these issues early — before they became design assumptions — was one of the highest-value contributions I made to the project. <br /> <br /> <span class='highlight'> Stakeholder Management Across Boundaries </span> <br /> <br /> BMDT touched many teams and roles inside and outside the Bolt team. Keeping communication clear, expectations aligned, and the right people informed — without creating meeting overhead that slowed everything down — required constant judgment about when to escalate, when to decide, and when to just move."
-          //   ],
-          //   media: { type: 'image', src: ``, alt: '' },
-          // },
-
-        ],
-      },
-      'canucci-branding': {
-        id: 'canucci-branding',
-        title: 'Canucci Branding',
-        client: 'Canucci',
-        role: 'Creative Designer',
-        time: 'April 2026 – May 2026',
-        process: 'Research → Design → Deliver',
-        description: 'Redesigning the Canucci Branding to make it more user-friendly and engaging.',
-        credits: [],
-        videoSrc: `${process.env.PUBLIC_URL}/media/videos/canucci-branding.mp4`,
-        detailedIntro: '',
-        sections: [
-          {
-            title: 'Comning soon ',
-            paragraphs: [
-              "",
-              
-            ],
-            media: { type: 'image', src: `${process.env.PUBLIC_URL}/media/images/`, alt: '' },
-          },
-          // {
-          //   title: 'The Bigger Picture: <br /> A drug takes 10–15 years to reach patients. Every day of delay is a life at stake.',
-          //   paragraphs: [
-          //     "Bayer — one of the world's oldest pharmaceutical companies, creator of Aspirin in 1899 — runs complex scientific pipelines to develop new medicines. At the heart of modern drug development are biomarkers: measurable biological signals in the body — blood, plasma, tissue, tumour samples, urine — that tell scientists how a disease is behaving and how a drug is responding.",
-          //     "In clinical studies, biomarkers are collected from patients across multiple clinic sites, processed by external analysis vendors, and stored in central labs. Without efficient tools to monitor and orchestrate this data, the entire pipeline slows down — and millions of patients keep waiting.",
-          //   ],
-          //   media: { type: 'image', src: `${process.env.PUBLIC_URL}/media/images/bayer_dashboard.png`, alt: '' },
-          // },
           // {
           //   title: 'The Problem To Solve',
           //   paragraphs: [
@@ -1690,7 +1773,6 @@ class CaseStudyModel {
         time: 'Feb 2025 - June 2025',
         process: 'Research → Product Discovery → Product Strategy → Ideation → Roadmap → UX Design → Prototype',
         description: 'A simple & collaborative web-based Thermodynamic Calculator',
-        credits: ['Johan Jeppsson', 'Marcus Fröling'],
         videoSrc: `${process.env.PUBLIC_URL}/media/videos/thermo-cal1.mp4`,
         detailedIntro: 'Thermo-Cal is a simple & collaborative web-based Thermodynamic Calculator that helps engineers, scientists, students calculate thermodynamic properties of materials',
         sections: [
@@ -1974,7 +2056,7 @@ class CaseStudyModel {
         process: 'Research → Define → Design → Deliver',
         description: 'Redesigning biomarker data-tracking workflows to accelerate clinical research timelines at Bayer.',
         credits: [],
-        videoSrc: `${process.env.PUBLIC_URL}/media/videos/bayer_mastertracker3.mp4`,
+        imageSrc: `${process.env.PUBLIC_URL}/media/images/bayer-bmdt-tablet-cover.jpg`,
         detailedIntro: '',
         sections: [
           {
