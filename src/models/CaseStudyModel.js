@@ -7,7 +7,7 @@ class CaseStudyModel {
         client: 'Jakob Ölme Ulmestrand',
         role: 'Web design, interaction design and development',
         website: 'https://jakobulmestrand.com/',
-        description: "Designing and building a website for Jakob Ulmestrand, a Stockholm-based jazz double bassist and composer also known as Ölme.",
+        description: "Musician site",
         videoSrc: `${process.env.PUBLIC_URL}/media/videos/jakob-olme-ulmestrand.mp4`,
         videoPoster: `${process.env.PUBLIC_URL}/media/videos/jakob-olme-ulmestrand.jpg`,
         videoAlt: "Website walkthrough showing the opening performance, ensembles, CD browsing, Spotify preview, archive, biography and contact details",

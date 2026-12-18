@@ -14,7 +14,7 @@ function HomeEntrance({ gridReady, onFinish }) {
 
   const holdWordmark = (event) => {
     if (event.animationName !== 'entrance-laugh') return;
-    holdTimer.current = window.setTimeout(() => setIntroComplete(true), 1000);
+    holdTimer.current = window.setTimeout(() => setIntroComplete(true), 220);
   };
 
   useEffect(() => {
@@ -44,10 +44,17 @@ function HomeEntrance({ gridReady, onFinish }) {
     <div className="home-entrance" role="status" aria-label="Loading portfolio">
       <div className="entrance-line" aria-hidden="true">
         <span className="entrance-design">
-          <span className="entrance-echo">DDDDDD</span>
-          <span className="entrance-stem">Design</span>
+          <span className="entrance-initial">D</span>
+          <span className="entrance-echo">
+            {Array.from({ length: 6 }, (_, index) => (
+              <span key={index} style={{ '--index': index }}>D</span>
+            ))}
+          </span>
+          <span>esign</span>
         </span>
-        <span className="entrance-code" onAnimationEnd={holdWordmark}>Code</span>
+        <span className="entrance-code" onAnimationEnd={holdWordmark}>
+          <span className="entrance-brace">Code</span>
+        </span>
       </div>
     </div>,
     document.body

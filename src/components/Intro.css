@@ -206,93 +206,112 @@
 
 body:has(.home-entrance) { overflow: hidden; }
 
+/* Each value is measured in capital-D widths. */
+@property --entrance-give {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --entrance-copies {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .entrance-line {
-  /* Six capital Ds in the wordmark's Arial face. */
-  --pull-length: 4.333em;
-  --word-gap: .65em;
-  --contact: calc(0em - var(--word-gap));
-  --grip: calc(var(--contact) - var(--pull-length));
-  --walk: 600ms;
+  --d-width: .72217em;
+  --word-gap: .6em;
+  --grip: -.42em;
+  --walk: 420ms;
   --code-in: calc(var(--walk) + 1s);
-  --approach: calc(var(--code-in) + var(--walk) + 120ms);
-  --pull: calc(var(--approach) + 600ms);
-  --pull-time: 950ms;
+  --approach: calc(var(--code-in) + var(--walk));
+  --pull: calc(var(--approach) + 260ms);
+  --pull-time: 1420ms;
   --release: calc(var(--pull) + var(--pull-time));
-  --laugh: calc(var(--release) + 480ms);
-  --tug-ease: cubic-bezier(.45, .05, .3, 1);
-  display: flex;
+  --laugh: calc(var(--release) + 240ms);
+  display: inline-flex;
   align-items: baseline;
   gap: var(--word-gap);
   white-space: nowrap;
-  font: 400 clamp(22px, 5vw, 64px)/1.12 Arial, sans-serif;
+  font: 400 clamp(23px, 6vw, 64px)/1.12 Arial, sans-serif;
+  animation: entrance-pull var(--pull-time) ease-in-out var(--pull) both;
 }
 .entrance-design, .entrance-code {
   display: inline-flex;
+  align-items: baseline;
   transform-origin: center bottom;
 }
 .entrance-design {
-  --from: -2.5em;
+  --step: -.65em;
   --tilt: -2deg;
-  animation: entrance-walk var(--walk) ease-in-out backwards,
-    entrance-laugh 400ms ease-in-out var(--laugh);
+  animation: entrance-walk var(--walk) ease-out backwards,
+    entrance-laugh 280ms ease-in-out var(--laugh);
+}
+.entrance-initial {
+  transform-origin: left center;
+  transform: scaleX(calc(1 + var(--entrance-give)));
+  margin-right: calc(var(--d-width) * var(--entrance-give));
 }
 .entrance-echo {
-  width: var(--pull-length);
-  animation: entrance-reveal var(--pull-time) var(--tug-ease) both var(--pull);
+  display: inline-flex;
+  width: calc(var(--d-width) * var(--entrance-copies));
 }
-.entrance-stem {
-  animation: entrance-grow var(--pull-time) var(--tug-ease) both var(--pull);
+.entrance-echo > span {
+  --shown: clamp(0, calc(var(--entrance-copies) - var(--index)), 1);
+  flex: 0 0 var(--d-width);
+  transform-origin: left center;
+  transform: scaleX(var(--shown));
+  opacity: var(--shown);
 }
 .entrance-code {
-  --from: 2.5em;
+  --step: .8em;
   --tilt: 2deg;
+  animation: entrance-walk var(--walk) ease-out backwards var(--code-in),
+    entrance-approach 260ms ease-in-out var(--approach) forwards,
+    entrance-return 240ms ease-out var(--release) forwards,
+    entrance-laugh 280ms ease-in-out calc(var(--laugh) + 35ms);
+}
+.entrance-brace {
   transform-origin: left bottom;
-  animation: entrance-walk var(--walk) ease-in-out backwards var(--code-in),
-    entrance-approach 600ms ease-in-out var(--approach),
-    entrance-pull var(--pull-time) var(--tug-ease) var(--pull),
-    entrance-return 480ms ease-in-out var(--release),
-    entrance-laugh 400ms ease-in-out calc(var(--laugh) + 50ms);
+  animation: entrance-brace var(--pull-time) ease-in-out var(--pull);
 }
 @keyframes entrance-walk {
-  0% { opacity: 0; transform: translateX(var(--from)); }
-  24% { opacity: 1; transform: translate(calc(var(--from) * .74), -.10em) rotate(-3deg); }
-  48% { transform: translateX(calc(var(--from) * .48)) rotate(2deg); }
-  72% { transform: translate(calc(var(--from) * .23), -.08em) rotate(-2deg); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes entrance-approach {
-  0% { transform: none; }
-  28% { transform: translate(calc(var(--grip) * .3), -.08em) rotate(-3deg); }
-  56% { transform: translateX(calc(var(--grip) * .65)) rotate(2deg); }
-  78% { transform: translate(calc(var(--grip) * .9), -.05em) rotate(-2deg); }
-  92%, 100% { transform: translateX(var(--grip)) rotate(-4deg); }
-}
-/* Code's leading edge and the end of Design travel the same distance together. */
-@keyframes entrance-pull {
-  from { transform: translateX(var(--grip)) rotate(-4deg); }
-  to { transform: translateX(var(--contact)) rotate(4deg); }
-}
-@keyframes entrance-grow {
-  from { transform: translateX(calc(0em - var(--pull-length))); }
+  from { opacity: 0; transform: translateX(var(--step)); }
+  40% { opacity: 1; transform: translate(calc(var(--step) * .55), -.07em) rotate(-2deg); }
+  72% { transform: translateX(calc(var(--step) * .2)) rotate(1deg); }
   to { transform: none; }
 }
-@keyframes entrance-reveal {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0); }
+@keyframes entrance-approach {
+  from { transform: none; }
+  to { transform: translateX(var(--grip)); }
+}
+/* First only the original D stretches. New letters appear on the second pull. */
+@keyframes entrance-pull {
+  0%, 42% { --entrance-give: 0; --entrance-copies: 0; }
+  24%, 28% { --entrance-give: .53; }
+  34% { --entrance-give: -.12; }
+  38% { --entrance-give: .045; }
+  76% { --entrance-copies: .92; animation-timing-function: ease-in; }
+  90% { --entrance-copies: 4.65; animation-timing-function: ease-out; }
+  100% { --entrance-copies: 6; --entrance-give: 0; }
+}
+@keyframes entrance-brace {
+  0%, 42%, 100% { transform: none; }
+  24%, 28% { transform: rotate(5deg); }
+  34% { transform: rotate(-2deg); }
+  76% { transform: rotate(3deg); }
 }
 @keyframes entrance-return {
-  0% { transform: translateX(var(--contact)) rotate(4deg); }
-  34% { transform: translate(-.42em, -.09em) rotate(-3deg); }
-  65% { transform: translateX(-.2em) rotate(2deg); }
-  84% { transform: translate(-.08em, -.04em); }
-  100% { transform: none; }
+  from { transform: translateX(var(--grip)); }
+  55% { transform: translate(-.18em, -.05em) rotate(1.5deg); }
+  to { transform: none; }
 }
 @keyframes entrance-laugh {
   0%, 100% { transform: none; }
-  18%, 58% { transform: rotate(var(--tilt)) scale(1.015, .96); }
-  36%, 76% { transform: translateY(-.065em) rotate(calc(0deg - var(--tilt))); }
+  25%, 68% { transform: translateY(-.04em) rotate(var(--tilt)); }
+  46%, 85% { transform: rotate(calc(0deg - var(--tilt))); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .entrance-design, .entrance-code, .entrance-stem, .entrance-echo { animation: none; }
+  .entrance-line, .entrance-design, .entrance-code, .entrance-brace { animation: none; }
   .entrance-echo { display: none; }
 }
