@@ -78,6 +78,8 @@ function ProjectPlaceholder({ projectId }) {
 
 function ProjectListItem({ project, imageErrors, onImageError, onProjectClick, onTagClick }) {
   const [title, year] = project.alt.split('|||').map(part => part.trim());
+  const [videoFailed, setVideoFailed] = useState(false);
+  const poster = project.type === 'video' ? project.src.replace(/\.mp4$/, '.jpg') : undefined;
   return (
     <article className="mobile-project" id={`project-${project.id}`}>
       <Link to={`/case-study/${project.id}`} state={{ fromPortfolio: true }}
@@ -85,11 +87,11 @@ function ProjectListItem({ project, imageErrors, onImageError, onProjectClick, o
         <div className="mobile-project-cover">
           {imageErrors[project.id] ? (
             <ProjectPlaceholder projectId={project.id} />
-          ) : project.type === 'image' ? (
-            <img src={project.src} alt="" loading="lazy" onError={() => onImageError(project.id)} />
+          ) : project.type === 'image' || videoFailed ? (
+            <img src={poster || project.src} alt="" loading="lazy" onError={() => onImageError(project.id)} />
           ) : (
-            <video src={project.src} muted loop playsInline preload="metadata"
-              onError={() => onImageError(project.id)} />
+            <video data-src={project.src} poster={poster} muted loop playsInline preload="none"
+              onError={() => setVideoFailed(true)} />
           )}
         </div>
         <div className="mobile-project-caption">
@@ -234,8 +236,12 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
       const videos = document.querySelectorAll('.mobile-project-cover video');
       const observer = new IntersectionObserver(entries => {
         entries.forEach(({ target, isIntersecting }) => {
-          if (isIntersecting) target.play().catch(() => {});
-          else target.pause();
+          if (isIntersecting) {
+            if (!target.hasAttribute('src')) target.src = target.dataset.src;
+            target.play().catch(() => {});
+          } else {
+            target.pause();
+          }
         });
       });
       videos.forEach(video => observer.observe(video));

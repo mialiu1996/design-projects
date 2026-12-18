@@ -1,14 +1,10 @@
 .upkept-workflow {
+  --flow-viewport: calc(100dvh - var(--nav-h));
   width: 100vw;
+  min-height: var(--flow-viewport);
   margin-inline: calc(50% - 50vw);
   background: #131416;
+  color: #f0f1f3;
   scroll-snap-align: start;
 }
-
-.upkept-workflow iframe {
-  display: block;
-  width: 100%;
-  min-height: calc(100vh - var(--nav-h));
-  min-height: calc(100dvh - var(--nav-h));
-  border: 0;
-}
+.upkept-workflow > a { display: inline-block; margin: 1rem; color: inherit; }

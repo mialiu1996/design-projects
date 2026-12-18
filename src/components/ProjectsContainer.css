@@ -403,6 +403,13 @@
 @media (max-width: 768px) {
   .projects-all-categories { gap: 2rem; }
 
+  .category-section,
+  .category-sidebar {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
   /* collapse 2-col layout to single column */
   .category-section {
     grid-template-columns: 1fr;
