@@ -91,69 +91,24 @@
   color: #909090;
 }
 
-.case-study[data-study="upkept-asset"] .cs-section {
-  min-height: calc(100vh - var(--nav-h));
-  min-height: calc(100dvh - var(--nav-h));
-  align-content: stretch;
-  padding: 0;
-  gap: 0;
-  margin-block-start: 0;
-}
-.case-study[data-study="upkept-asset"] .cs-section-text {
-  --fg: #fff;
-  align-self: stretch;
-  display: grid;
-  align-content: center;
-  max-width: none;
-  padding: clamp(24px, 4vw, 64px);
-  color: var(--fg);
-  background: #18191b;
-}
-.case-study[data-study="upkept-asset"] .cs-section-media:has(> .cs-info-cards) {
-  position: static;
-  align-self: stretch;
-  display: grid;
-}
-.case-study[data-study="upkept-asset"] .cs-info-cards {
-  grid-auto-rows: 1fr;
-}
-.case-study[data-study="upkept-asset"] .cs-section-media:has(> .cs-screenshot) {
-  align-self: center;
-  padding: clamp(20px, 3vw, 48px);
-}
-.case-study[data-study="upkept-asset"] .cs-section-text strong { font-weight: 700; }
-.case-study[data-study="upkept-asset"] .cs-section-media:has(> video) {
-  position: static;
-  align-self: center;
-  width: 100%;
-}
-.case-study[data-study="upkept-asset"] .cs-section-media > video.cs-media {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 814 / 1200;
-  max-height: calc(100svh - var(--nav-h));
-  object-fit: contain;
-  border-radius: 0;
-}
-.cs-info-cards {
+.cs-info-cards, .cs-findings {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-  gap: 0;
+  grid-auto-rows: 1fr;
   margin: 0;
 }
 .cs-info-cards > div {
   padding: clamp(18px, 2vw, 32px);
-  color: #151515;
-  background: #e7e7e5;
 }
-.cs-info-cards > div:nth-child(2) { background: #ff7900; }
-.cs-info-cards > div:nth-child(3) { background: #222426; color: #fff; }
-.cs-info-cards > div:nth-child(4) { background: #2455d9; color: #fff; }
+:is(.cs-info-cards, .cs-findings) > * { color: #151515; background: #e7e7e5; }
+:is(.cs-info-cards, .cs-findings) > :nth-child(4n + 2) { background: #ff7900; }
+:is(.cs-info-cards, .cs-findings) > :nth-child(4n + 3) { background: #222426; color: #fff; }
+:is(.cs-info-cards, .cs-findings) > :nth-child(4n + 4) { background: #2455d9; color: #fff; }
 .cs-info-cards dt { font: 650 clamp(20px, 2vw, 32px)/1.12 var(--sans); letter-spacing: -.035em; }
 .cs-info-cards dd { margin: .85em 0 0; font: 400 1rem/1.45 var(--sans); }
 @media (min-width: 641px) {
-  .cs-info-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cs-info-cards > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .cs-info-cards, .cs-findings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.cs-info-cards, .cs-findings) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* ── Brief metadata row ───────────────────────────────────────────────────── */
@@ -199,7 +154,7 @@
 .cs-hero {
   width: 100%;
   background: var(--bg);
-  margin: 1rem 0 0;
+  margin: 0;
   overflow: hidden;
   display:flex;
   flex-direction: column;
@@ -220,33 +175,40 @@
 
 /* ── Content wrapper ──────────────────────────────────────────────────────── */
 
+.case-study > .cs-inner { max-width: none; }
+
 .cs-content {
   display: flex;
   flex-direction: column;
-  padding-top: 1rem;
-  padding-bottom: 0;
 }
 
 /* ── Sections ─────────────────────────────────────────────────────────────── */
 .cs-section {
-  --section-inset: clamp(40px, 5vw, 80px);
+  --panel-padding: clamp(24px, 4vw, 64px);
+  --panel-dark: #18191b;
+  --panel-height: calc(100svh - var(--nav-h));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 60%;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   grid-template-areas: "story visual";
-  align-items: start;
-  gap: clamp(32px, 6vw, 100px);
-  width: min(100%, 1600px);
-  margin-inline: auto;
-  padding: var(--section-inset) clamp(20px, 5vw, 80px);
-}
-.cs-section + .cs-section {
-  margin-block-start: clamp(40px, 8vw, 128px);
+  width: 100%;
+  min-height: var(--panel-height);
+  min-height: calc(100dvh - var(--nav-h));
 }
 .cs-section:nth-child(even of .cs-section:not(.cs-section--full)) {
-  grid-template-columns: 60% minmax(0, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   grid-template-areas: "visual story";
 }
-.cs-section-text { grid-area: story; max-width: 59ch; overflow-wrap: anywhere; }
+.cs-section-text {
+  --fg: #fff;
+  grid-area: story;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: var(--panel-padding);
+  color: var(--fg);
+  background: var(--panel-dark);
+  overflow-wrap: anywhere;
+}
 .cs-section-text .cs-section-title {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 48px;
@@ -255,31 +217,40 @@
   text-wrap: balance;
 }
 .cs-section-text .cs-section-title + p { margin-top: clamp(20px, 2.5vw, 40px); }
-.cs-section-gallery {
-  display: grid;
-  gap: clamp(16px, 2vw, 32px);
+.cs-section--text { display: flex; }
+.cs-section--text .cs-section-text {
+  flex: 1;
+  padding-inline: max(var(--panel-padding), calc((100% - 65ch) / 2));
 }
-.cs-section-gallery, .cs-section-media { grid-area: visual; min-width: 0; }
-.cs-section:not(.cs-section--full) .cs-section-media:has(> .cs-figure) {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  aspect-ratio: 1;
-  border-radius: 24px;
-  overflow: hidden;
+.case-study[data-study="jakob-olme-ulmestrand"] .cs-section:first-child .cs-section-media img {
+  max-width: 300px;
+  margin-inline: auto;
 }
-.cs-section:not(.cs-section--full) .cs-section-media:has(.cs-findings) { grid-template-rows: auto; }
-
-@media (width > 640px) {
-  .cs-section > .cs-section-gallery,
-  .cs-section:has(> .cs-section-gallery) > .cs-section-text,
-  .cs-section:not(.cs-section--full) > .cs-section-media {
-    --pinned-top: calc(var(--nav-h) + var(--section-inset));
+.cs-section-gallery, .cs-section-media {
+  grid-area: visual;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  background: var(--bg);
+}
+.cs-section-media:has(> .cs-info-cards, > .cs-figure) { align-content: stretch; }
+.cs-section-gallery a { display: block; }
+.cs-section-gallery figcaption { padding: 0 var(--pad) 1rem; }
+.cs-section-media > .cs-screenshot { padding: clamp(20px, 3vw, 48px); }
+.cs-section-media > .cs-media {
+  max-height: var(--panel-height);
+  object-fit: contain;
+}
+.case-study[data-study="upkept-asset"] .cs-section-media > video {
+  aspect-ratio: 814 / 1200;
+}
+@media (min-width: 641px) {
+  .cs-section:has(> .cs-section-gallery) { background: var(--panel-dark); }
+  .cs-section:has(> .cs-section-gallery) > .cs-section-text {
     position: sticky;
-    top: var(--pinned-top);
-  }
-  .cs-section:not(.cs-section--full) > .cs-section-media > .cs-media {
-    object-fit: contain;
-    max-height: calc(100svh - var(--pinned-top) - 1rem);
+    top: var(--nav-h);
+    align-self: start;
+    min-height: var(--panel-height);
   }
 }
 
@@ -307,10 +278,10 @@ html:has(.case-study), body:has(.case-study) {
   }
   .case-study .app-footer { scroll-snap-align: end; }
 
-  .cs-entered > .cs-section-text {
+  .cs-entered > .cs-section-text > * {
     animation: csSectionEnter 520ms cubic-bezier(.22, 1, .36, 1) backwards;
   }
-  .cs-entered > .cs-section-media {
+  .cs-entered > .cs-section-media > .cs-media {
     animation: csSectionEnter 680ms cubic-bezier(.22, 1, .36, 1) 60ms backwards;
   }
   @keyframes csSectionEnter {
@@ -326,8 +297,8 @@ html:has(.case-study), body:has(.case-study) {
 
 .cs-section-text p:last-child { margin-bottom: 0; }
 
-.cs-section-text .highlight,
-.cs-section-text strong {
+.cs-section-text strong { font-weight: 700; }
+.cs-section-text .highlight {
   color: var(--fg);
   font-weight: 500;
 }
@@ -343,14 +314,14 @@ html:has(.case-study), body:has(.case-study) {
 
 /* ── Full-width media-only sections ───────────────────────────────────────── */
 
-.cs-section--full { display: block; padding-block: 0.5rem; }
+.cs-section--full { display: block; min-height: 0; }
+.cs-section--full .cs-section-media > .cs-media { max-height: none; }
 
 .cs-media {
   display: block;
   width: 100%;
   height: auto;
 }
-.cs-media--video { border-radius: 24px; }
 .cs-screenshot { margin: 0; }
 .cs-screenshot a { display: block; }
 .cs-screenshot img {
@@ -368,41 +339,22 @@ html:has(.case-study), body:has(.case-study) {
   min-height: clamp(230px, 27vw, 480px);
   margin: 0;
   padding: clamp(24px, 4vw, 64px);
-  border-radius: 24px;
-  background: var(--bg-alt);
+  background: #e7e7e5;
   color: var(--fg);
 }
 .cs-findings {
-  display: grid;
-  align-content: center;
-  justify-items: start;
-  gap: 8px;
+  padding: 0;
+  list-style-position: inside;
 }
-.cs-findings span {
-  position: relative;
-  padding: .5em .8em .5em 1.65em;
-  background: var(--bg);
-  border-radius: .65em;
-  font: 500 clamp(16px, 4.5cqw, 28px)/1.15 var(--sans);
+.cs-findings > * {
+  padding: clamp(18px, 2vw, 32px);
+  overflow-wrap: anywhere;
+  font: 600 clamp(18px, 2vw, 30px)/1.2 var(--sans);
   letter-spacing: -.035em;
 }
-.cs-findings li {
-  margin-inline-start: 1.5em;
-  padding-inline-start: .25em;
-  font-size: clamp(16px, 4.5cqw, 28px);
-}
-.cs-findings span::before {
-  content: '';
-  position: absolute;
-  left: .72em;
-  top: .94em;
-  width: .3em;
-  height: .3em;
-  background: currentColor;
-}
 .cs-price-figure, .cs-research-figure {
-  background: #e6f4f6;
-  color: #054954;
+  background: #e7e7e5;
+  color: #18191b;
   display: grid;
   align-content: center;
 }
@@ -544,7 +496,6 @@ html:has(.case-study), body:has(.case-study) {
   .cs-section, .cs-section:nth-child(even of .cs-section:not(.cs-section--full)) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "story" "visual";
-    gap: 24px;
   }
 }
 
@@ -562,7 +513,6 @@ html:has(.case-study), body:has(.case-study) {
 /* Very small phones */
 @media (max-width: 375px) {
   .cs-header { --cs-gutter: 0.75rem; }
-  .cs-section { padding-left: 0.75rem; padding-right: 0.75rem; }
 
   .cs-brief { grid-template-columns: 1fr; }
 }

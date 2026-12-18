@@ -5,11 +5,88 @@ class CaseStudyModel {
         id: 'jakob-olme-ulmestrand',
         title: 'Jakob Ölme Ulmestrand',
         client: 'Jakob Ölme Ulmestrand',
-        role: 'Branding, Design and Engineering',
+        role: 'Web design, interaction design and development',
         website: 'https://jakobulmestrand.com/',
-        description: 'Portfolio website for musician Jakob Ölme Ulmestrand.',
+        description: "Designing and building a website for Jakob Ulmestrand, a Stockholm-based jazz double bassist and composer also known as Ölme.",
         videoSrc: `${process.env.PUBLIC_URL}/media/videos/jakob-olme-ulmestrand.mp4`,
-        sections: [],
+        videoPoster: `${process.env.PUBLIC_URL}/media/videos/jakob-olme-ulmestrand.jpg`,
+        videoAlt: "Website walkthrough showing the opening performance, ensembles, CD browsing, Spotify preview, archive, biography and contact details",
+        sections: [
+          {
+            title: "Who’s playing bass?",
+            paragraphs: [
+              "The cover of <em>Listen Closely</em> says Agnes Persson Trio. Turn to the credits and you’ll find Jakob Ulmestrand on double bass. That difference between the name on the cover and the musician you hear sums up the challenge of designing Jakob’s website.",
+              "Jakob leads his own quintet, Ölmes Oerhörda, and plays in several other groups. I wanted someone who’d heard him at a gig to be able to follow his playing from one group to the next. I also wanted a booker with a particular lineup in mind to find the musicians, hear a recording and get in touch.",
+            ],
+            media: {
+              type: 'image',
+              src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/listen-closely.jpg`,
+              alt: "The peach and green marbled cover of Listen Closely, credited to Agnes Persson Trio",
+            },
+          },
+          {
+            title: "Starting with a performance",
+            paragraphs: [
+              "I opened the site with footage of Jakob playing in a trio. His name stretches almost edge to edge across the stage. On the first scroll, it moves into the header and a short introduction appears over the performance. The video starts muted, so visitors choose when to bring in the sound.",
+              "I borrowed the scale of a gig poster for the typography. Anton gives the names weight, while Inter keeps dates, venues and credits easy to scan. Orange ties the artist’s name to the recordings. Electric blue marks the switch to live shows.",
+            ],
+            media: {
+              type: 'image',
+              src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/olme-wordmark.svg`,
+              alt: "Ölme",
+            },
+          },
+          {
+            title: "From a spinning wheel to a row of CDs",
+            paragraphs: [
+              "My first prototype put album titles around a spinning CD, with a Spotify player beside it. I liked the movement. But to see what else Jakob had played on, you had to read sideways and select each title to see its cover.",
+              "I tried a row of small, front-facing CDs. That made comparison easy, but the covers lost much of their character. I brought back the larger scale and tilt, kept the row and made it loop. The neighboring discs peek into view, inviting you to keep browsing.",
+              "As each CD reaches the center, its title, artist, year and Jakob’s credit appear together. Selecting the disc opens Spotify. Close the player and you’re back at the same spot in the collection.",
+            ],
+            gallery: [
+              {
+                type: 'image',
+                src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/cd-wheel-prototype.jpg`,
+                alt: "Prototype with album titles curving around the disc and a Spotify panel on the right",
+                caption: "Early prototype · One cover, a wheel of titles and an open player.",
+              },
+              {
+                type: 'image',
+                src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/cd-gallery.jpg`,
+                alt: "The final orange gallery with Listen Closely centered between two neighboring CDs",
+                caption: "Final design · Browse by cover, then select a CD to listen.",
+              },
+            ],
+          },
+          {
+            title: "The animation I cut",
+            paragraphs: [
+              "On the About page, I tried making a cutout of Jakob descend through his biography. As his feet reached each line, the words parted around him. I refined the effect so it moved whole words, one line at a time. Even with smoother movement, the reader still had to follow a sentence across both sides of his coat.",
+              "I removed the cutout. A single blue-sky portrait now leads into a narrow column of text on warm cream. The paragraphs ease into view as you scroll. The playful part comes through in Jakob’s story. He builds instruments by hand, but the double bass is still his favourite.",
+            ],
+            media: {
+              type: 'image',
+              src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/biography.jpg`,
+              alt: "Jakob playing double bass against a blue sky above the narrow biography on cream",
+            },
+          },
+          {
+            title: "Building in the browser",
+            paragraphs: [
+              "I used Codex to build working prototypes in HTML, CSS and JavaScript. I’d scroll through a version, mark up the exact spot where something felt off, then try the next idea at desktop and phone widths. That’s how I settled on the size of the CDs and how much of the next cover to show.",
+              "I made the gallery work with a swipe, a mouse drag or the arrow keys. For visitors who prefer reduced motion, the opening video waits for a click and the CDs keep a fixed angle as you browse.",
+              "I also designed for the weeks between gigs. The event feed takes shows off the upcoming list at midnight in Stockholm. When there’s nothing coming up, the homepage shows selected past performances, with links back to the musicians and their recordings.",
+            ],
+            textOnly: true,
+          },
+          {
+            title: "Following one musician through the site",
+            paragraphs: [
+              "The finished site connects four ensembles and five recordings. You can start with the Agnes Persson Trio’s set at Umeå Jazzstudio, open the lineup, find Jakob on double bass and listen to <em>Listen Closely</em>. That’s the path I wanted to make possible for someone who walked out of a show wondering who was playing bass.",
+            ],
+            textOnly: true,
+          },
+        ],
       },
       'upkept-asset': {
         id: 'upkept-asset',

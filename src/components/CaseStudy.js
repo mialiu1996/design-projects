@@ -219,6 +219,8 @@ function CaseStudy() {
           {study.videoSrc ? (
             <video
               src={study.videoSrc}
+              poster={study.videoPoster}
+              aria-label={study.videoAlt}
               className="cs-hero-media"
               controls={!isMobile}
               autoPlay muted loop playsInline
@@ -259,6 +261,8 @@ function CaseStudy() {
             const media = hasGallery ? section.gallery.map(slide => slide.type === 'video' ? (
               <video key={slide.src} className="cs-media" src={slide.src} aria-label={slide.alt}
                 poster={slide.poster} controls playsInline preload={slide.poster ? 'none' : 'metadata'} />
+            ) : slide.caption ? (
+              <React.Fragment key={slide.src}>{renderMedia(slide)}</React.Fragment>
             ) : (
               <a key={slide.src} href={slide.src}>
                 <img className="cs-media" src={slide.src} alt={slide.alt} width={slide.width} height={slide.height} />
@@ -269,7 +273,7 @@ function CaseStudy() {
             return (
               <section
                 key={study.id + index}
-                className={hasCopy ? 'cs-section' : 'cs-section cs-section--full'}
+                className={['cs-section', !hasCopy && 'cs-section--full', section.textOnly && 'cs-section--text'].filter(Boolean).join(' ')}
                 ref={el => (sectionsRef.current[index] = el)}
                 id={toAnchorId(title) || undefined}
               >
@@ -281,9 +285,9 @@ function CaseStudy() {
                     {paragraphs.map((p, i) => <p key={i} dangerouslySetInnerHTML={{ __html: p }} />)}
                   </div>
                 )}
-                <div className={hasGallery ? 'cs-section-gallery' : 'cs-section-media'}>
+                {!section.textOnly && <div className={hasGallery ? 'cs-section-gallery' : 'cs-section-media'}>
                   {media || <CaseStudyVisual study={study} section={section} />}
-                </div>
+                </div>}
               </section>
             );
           })}
