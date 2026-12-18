@@ -18,7 +18,6 @@ const DESIGN_QUOTES = [
 
 const CATEGORIES = [
   { key: 'client',      label: '[◼ Selected_Work]',         displayLabel: 'Client Work' },
-  { key: 'creative',    label: '[◼ Openprocessing_]',           displayLabel: 'Experiments' },
 ];
 
 function generateLayout(count, featuredFirst = false) {
@@ -269,7 +268,7 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
     return () => { refs.forEach(ref => { if (ref) observer.unobserve(ref); }); };
   }, [projects, isMobile, selectedTag]);
 
-  // Highlight the first project crossing the center of the viewport in the index.
+  // Follow the cover near the top, even when two covers fit in the viewport.
   useEffect(() => {
     if (isMobile || projects.length === 0) return;
 
@@ -279,12 +278,14 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
     );
 
     let observer;
-    const trackCenter = () => {
+    const trackCurrentProject = () => {
       observer?.disconnect();
       visibleIds.clear();
-      const inset = Math.max(0, Math.floor(window.innerHeight / 2) - 1);
+      const navHeight = document.querySelector('.top-nav')?.offsetHeight || 0;
+      const top = Math.min(navHeight + 48, Math.max(0, window.innerHeight - 2));
+      const bottom = Math.max(0, window.innerHeight - top - 2);
       observer = new IntersectionObserver(onIntersection, {
-        rootMargin: `-${inset}px 0px -${inset}px 0px`,
+        rootMargin: `-${top}px 0px -${bottom}px 0px`,
       });
       document.querySelectorAll('[data-project-id]').forEach(el => observer.observe(el));
     };
@@ -297,10 +298,10 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
       const active = allProjectsOrdered.find(p => visibleIds.has(String(p.id)));
       setActiveProjectId(active ? active.id : null);
     };
-    trackCenter();
-    window.addEventListener('resize', trackCenter);
+    trackCurrentProject();
+    window.addEventListener('resize', trackCurrentProject);
     return () => {
-      window.removeEventListener('resize', trackCenter);
+      window.removeEventListener('resize', trackCurrentProject);
       observer.disconnect();
     };
   }, [projects, isMobile, selectedTag]);
@@ -402,12 +403,23 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
         {CATEGORIES.map(cat => {
           const catProjects = projects.filter(p => p.category === cat.key);
           if (catProjects.length === 0) return null;
+          const currentProject = catProjects.find(project => project.id === activeProjectId);
           const layouts = cat.key === 'client'
             ? catProjects.map(() => ({ class: 'project-full' }))
             : generateLayout(catProjects.length, false);
 
           return (
             <section key={cat.key} className={`category-section ${withIntro && cat.key === 'client' ? 'category-section--indexed' : ''}`}>
+              {withIntro && cat.key === 'client' && !isMobile && (
+                <div className="work-current-project">
+                  {currentProject && (
+                    <div className="work-current-copy" key={currentProject.id}>
+                      <span>{currentProject.alt.split('|||')[0].split(' -- ')[0].trim()}</span>
+                      <p>{currentProject.contribution}</p>
+                    </div>
+                  )}
+                </div>
+              )}
               {(!withIntro || cat.key !== 'client') && <div className="category-sidebar">
                 <div className="category-sidebar-header">
                   <span className="category-name">{cat.label}</span>

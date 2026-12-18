@@ -4,7 +4,6 @@ import Footer from './Footer';
 import { dynamicTypeSketch, easeBetween } from './designCodeSketch';
 import './Intro.css';
 
-const SCROLL_LENGTH = 1.7;
 // Only a document opened on the homepage gets an entrance sequence.
 let homeEntranceAvailable = window.location.pathname === '/' && !window.location.hash;
 
@@ -163,8 +162,7 @@ function Intro({ children, projects = [], isMobile }) {
     const stage = stageRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
-    let target = 0;
-    let lastTime = 0;
+    const gallery = section.querySelector('#selected-work');
 
     const paint = (progress) => {
       const wasInFooter = layout.current.progress > 1;
@@ -178,39 +176,30 @@ function Intro({ children, projects = [], isMobile }) {
       section.toggleAttribute('data-docked', docked);
       if (changed || wasInFooter || progress > 1 || reduced.matches) syncMotion.current?.();
     };
-    const settle = (time) => {
-      frame = 0;
-      const delta = Math.min(64, time - lastTime);
-      lastTime = time;
-      const remaining = target - layout.current.progress;
-      if (reduced.matches || Math.abs(remaining) < .0005) {
-        paint(target);
-        return;
-      }
-      paint(layout.current.progress + remaining * (1 - Math.exp(-delta / 120)));
-      frame = requestAnimationFrame(settle);
-    };
     const readTarget = () => {
       // The stage sticks below the navigation within the scrolling sequence.
       const stickyTop = parseFloat(getComputedStyle(stage).top);
       if (!Number.isFinite(stickyTop)) return 0;
-      const scrolled = stickyTop - section.getBoundingClientRect().top;
+      const sequenceTop = section.getBoundingClientRect().top;
+      const scrolled = stickyTop - sequenceTop;
       const footer = footerRef.current.getBoundingClientRect();
       const entered = window.innerHeight - footer.top;
       if (entered > 0) {
         const arrival = entered >= footer.height - 1 ? 1 : entered / footer.height;
         return 1 + (reduced.matches ? Number(arrival >= 1) : arrival);
       }
-      const run = Math.min(stage.clientHeight * SCROLL_LENGTH, Math.max(1, scrolled - entered));
+      // Finish the fold as the gallery reaches the navigation, ahead of the first cover.
+      const run = Math.max(1, gallery.getBoundingClientRect().top - sequenceTop);
       const fraction = Math.max(0, Math.min(1, scrolled / run));
       return reduced.matches ? Number(fraction >= 1) : fraction;
     };
     const schedule = () => {
-      target = readTarget();
-      if (!frame && target !== layout.current.progress) {
-        lastTime = performance.now();
-        frame = requestAnimationFrame(settle);
-      }
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const progress = readTarget();
+        if (progress !== layout.current.progress) paint(progress);
+      });
     };
     layout.current.isMobile = isMobile;
     if (isMobile) {
@@ -222,8 +211,7 @@ function Intro({ children, projects = [], isMobile }) {
     const measure = () => {
       layout.current.footerRowHeight = footerRow.offsetHeight;
       layout.current.railWidth = section.querySelector('.grid-fold').offsetWidth;
-      target = readTarget();
-      paint(target);
+      paint(readTarget());
     };
     measure();
     // Applying scroll styles can resize the gallery. Let the browser finish
