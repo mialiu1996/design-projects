@@ -76,41 +76,33 @@ function ProjectPlaceholder({ projectId }) {
   );
 }
 
-function ProjectListItem({ project, index, imageErrors, onImageError, onProjectClick, onTagClick }) {
-  const hasError = imageErrors[project.id];
-  const num = String(index + 1).padStart(2, '0');
-
+function ProjectListItem({ project, imageErrors, onImageError, onProjectClick, onTagClick }) {
+  const [title, year] = project.alt.split('|||').map(part => part.trim());
   return (
-    <Link
-      to={`/case-study/${project.id}`}
-      className="project-list-item"
-      id={`project-${project.id}`}
-      state={{ fromPortfolio: true }}
-      onClick={() => onProjectClick(project, 'list')}
-    >
-      <span className="pli-num">{num}</span>
-      <div className="pli-thumb">
-        {hasError ? (
-          <div className="pli-thumb-fallback">◼</div>
-        ) : project.type === 'image' ? (
-          <img src={project.src} alt={project.alt} onError={() => onImageError(project.id)} />
-        ) : (
-          <video src={project.src} autoPlay muted loop playsInline preload="auto" />
-        )}
-      </div>
-      <div className="pli-info">
-        <h3 className="pli-title">{project.alt}</h3>
-        <div className="pli-tags">
-          {project.tags.map(tag => (
-            <button
-              key={tag}
-              className="pli-tag-btn"
-              onClick={(e) => { e.stopPropagation(); e.preventDefault(); onTagClick(tag); }}
-            >[{tag}]</button>
-          ))}
+    <article className="mobile-project" id={`project-${project.id}`}>
+      <Link to={`/case-study/${project.id}`} state={{ fromPortfolio: true }}
+        onClick={() => onProjectClick(project, 'list')}>
+        <div className="mobile-project-cover">
+          {imageErrors[project.id] ? (
+            <ProjectPlaceholder projectId={project.id} />
+          ) : project.type === 'image' ? (
+            <img src={project.src} alt="" loading="lazy" onError={() => onImageError(project.id)} />
+          ) : (
+            <video src={project.src} muted loop playsInline preload="metadata"
+              onError={() => onImageError(project.id)} />
+          )}
         </div>
+        <div className="mobile-project-caption">
+          <h3>{title}</h3>
+          {year && <span>{year}</span>}
+        </div>
+      </Link>
+      <div className="mobile-project-tags">
+        {project.tags.map(tag => (
+          <button type="button" key={tag} onClick={() => onTagClick(tag)}>[{tag}]</button>
+        ))}
       </div>
-    </Link>
+    </article>
   );
 }
 
@@ -180,7 +172,7 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
   const [projects, setProjects] = useState([]);
   const projectRefs = useRef([]);
   const indexItemRefs = useRef({});
-  const [isMobile, setIsMobile] = useState(window.innerWidth <= 767);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [imageErrors, setImageErrors] = useState({});
   const [activeProjectId, setActiveProjectId] = useState(null);
   const { key: locationKey } = useLocation();
@@ -194,7 +186,7 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
     });
     presenter.presentProjects();
 
-    const onResize = () => setIsMobile(window.innerWidth <= 767);
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -239,8 +231,15 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
   // Project item reveal + video play/pause
   useEffect(() => {
     if (isMobile) {
-      projectRefs.current.forEach(ref => { if (ref) ref.classList.add('visible'); });
-      return;
+      const videos = document.querySelectorAll('.mobile-project-cover video');
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(({ target, isIntersecting }) => {
+          if (isIntersecting) target.play().catch(() => {});
+          else target.pause();
+        });
+      });
+      videos.forEach(video => observer.observe(video));
+      return () => observer.disconnect();
     }
 
     const observer = new IntersectionObserver(
@@ -262,7 +261,7 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
     const refs = projectRefs.current;
     refs.forEach(ref => { if (ref) observer.observe(ref); });
     return () => { refs.forEach(ref => { if (ref) observer.unobserve(ref); }); };
-  }, [projects, isMobile]);
+  }, [projects, isMobile, selectedTag]);
 
   // Track the topmost visible project to drive the sidebar index highlight
   useEffect(() => {
@@ -350,11 +349,10 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
         </div>
         {isMobile ? (
           <div className="projects-list">
-            {filtered.map((project, i) => (
+            {filtered.map(project => (
               <ProjectListItem
                 key={project.id}
                 project={project}
-                index={i}
                 imageErrors={imageErrors}
                 onImageError={handleImageError}
                 onProjectClick={handleProjectClick}
@@ -418,11 +416,10 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
               <div className="category-content">
                 {isMobile ? (
                   <div className="projects-list">
-                    {catProjects.map((project, i) => (
+                    {catProjects.map(project => (
                       <ProjectListItem
                         key={project.id}
                         project={project}
-                        index={i}
                         imageErrors={imageErrors}
                         onImageError={handleImageError}
                         onProjectClick={handleProjectClick}
@@ -456,7 +453,7 @@ function ProjectsContainer({ selectedTag, withIntro = false }) {
   }
   if (!withIntro) return gallery;
   return (
-    <Intro projects={selectedTag ? [] : projects.filter(project => project.category === 'client')}>
+    <Intro isMobile={isMobile} projects={selectedTag ? [] : projects.filter(project => project.category === 'client')}>
       <section id="selected-work" className="projects-section" aria-label="Projects">{gallery}</section>
     </Intro>
   );

@@ -45,6 +45,7 @@ function dynamicTypeSketch(p, host, shouldAnimate, layout, onFirstFrame) {
   let rowHeights = [];
   let phase = 0;
   let firstFrame = true;
+  let mobileLines = [];
 
   const sizes = (base, length, offset) => {
     const moving = base.map((weight, i) => weight * (1 + .22 * Math.sin(i * .49 + phase + offset)));
@@ -72,8 +73,16 @@ function dynamicTypeSketch(p, host, shouldAnimate, layout, onFirstFrame) {
     p.canvas.addEventListener('click', event => {
       if (host.closest('[data-squeezing], [data-docked]')) return;
       const bounds = p.canvas.getBoundingClientRect();
-      const column = findCell(columnWidths, (event.clientX - bounds.left) * p.width / bounds.width);
-      const row = findCell(rowHeights, (event.clientY - bounds.top) * p.height / bounds.height);
+      let x = (event.clientX - bounds.left) * p.width / bounds.width;
+      let y = (event.clientY - bounds.top) * p.height / bounds.height;
+      if (layout.current.isMobile) {
+        const line = mobileLines.find(line => y >= line.top && y < line.top + line.height);
+        if (!line) return;
+        x = line.start + x / line.scale;
+        y = (y - line.top) * STRIP_HEIGHT / line.height;
+      }
+      const column = findCell(columnWidths, x);
+      const row = findCell(rowHeights, y);
       if (row < 0 || column < 0) return;
       activeCells[row][column] = !activeCells[row][column];
       if (!p.isLooping()) p.redraw();
@@ -95,57 +104,8 @@ function dynamicTypeSketch(p, host, shouldAnimate, layout, onFirstFrame) {
     p.clear();
     p.noStroke();
     p.fill(255);
-    // Fold consecutive gaps from horizontal to vertical inside one shrinking band.
-    // The remaining letters share a baseline as it travels down the left edge.
-    // Progress runs from 0 to 1 at the hero, holds at 1 through the gallery,
-    // then runs from 1 to 2 as the footer scrolls into view.
-    const arrival = Math.max(0, progress - 1);
-    // Stretch the horizontal letterforms before folding them into the rail.
-    const fold = arrival > 0 ? 1 - easeBetween(arrival, 0, .85) : easeBetween(progress, .30, 1);
-    const bandWidth = arrival > 0
-      ? p.lerp(railWidth, p.width, easeBetween(arrival, 0, 1))
-      : p.lerp(p.width, railWidth, 1 - (1 - progress) ** 2);
-    const wave = fold * (glyphs.length + 2);
-    let x = 0;
-    let row = 0;
-    let extent = 0;
-    const boxes = glyphs.map(({ first, columns, letter }, index) => {
-      const turn = wave - Math.max(0, index - 1);
-      const folding = easeBetween(turn, 0, 4);
-      if (index > 0) {
-        const previous = glyphs[index - 1];
-        const gap = edges[first] - edges[previous.first + previous.columns];
-        const tracking = arrival > 0 ? 0 : .8 * easeBetween(progress, 0, .36);
-        const advance = edges[first] - edges[previous.first] - gap * tracking;
-        x += advance * (1 - easeBetween(turn, .45, 4));
-        row += (index === 6 ? 1.27 : 1.035) * easeBetween(turn, 0, 3.55);
-      }
+    const drawGlyph = ({ first, columns }, left, top, width, height) => {
       const rowWidth = edges[first + columns] - edges[first];
-      const stackedWidth = railWidth * (letter === 'I' ? .38 : 1);
-      const width = p.lerp(rowWidth, stackedWidth, folding);
-      const left = x + (railWidth - stackedWidth) * folding / 2;
-      extent = Math.max(extent, left + width);
-      return { left, row, width, rowWidth };
-    });
-    const scaleX = bandWidth / extent;
-    let bandHeight = p.lerp(STRIP_HEIGHT, p.height, easeBetween(Math.min(progress, 1), 0, 1));
-    const lowerEdge = p.height - footerRowHeight * easeBetween(arrival, 0, 1);
-    if (arrival > 0) {
-      // Unfold against the bottom edge. As each row opens, stretch its glyphs
-      // into the newly available height, then settle back to the hero strip.
-      const railLetterHeight = p.height / (1 + 9 * 1.035 + .235);
-      const stretch = Math.sin(Math.PI * arrival) ** 2 * p.height * .24;
-      const letterHeight = p.lerp(railLetterHeight, STRIP_HEIGHT, arrival) + stretch;
-      bandHeight = Math.min(lowerEdge, (row + 1) * letterHeight);
-    }
-    const offsetY = arrival > 0 ? lowerEdge - bandHeight : 0;
-    const height = bandHeight / (row + 1);
-    glyphs.forEach(({ first, columns }, index) => {
-      const box = boxes[index];
-      const rowWidth = box.rowWidth;
-      const width = box.width * scaleX;
-      const left = box.left * scaleX;
-      const top = offsetY + box.row * height;
       let y = top;
       rowHeights.forEach((rowHeight, row) => {
         const bottom = y + rowHeight * height / STRIP_HEIGHT;
@@ -157,7 +117,75 @@ function dynamicTypeSketch(p, host, shouldAnimate, layout, onFirstFrame) {
         }
         y = bottom;
       });
-    });
+    };
+
+    if (layout.current.isMobile) {
+      // Give each word its own full-width line on the portrait canvas.
+      const split = WORDMARK.indexOf(' ');
+      const lineHeight = p.height * .49;
+      mobileLines = [glyphs.slice(0, split), glyphs.slice(split)].map((word, i) => {
+        const start = edges[word[0].first];
+        const last = word[word.length - 1];
+        const scale = p.width / (edges[last.first + last.columns] - start);
+        const top = i * (p.height - lineHeight);
+        word.forEach(glyph => {
+          const left = (edges[glyph.first] - start) * scale;
+          const width = (edges[glyph.first + glyph.columns] - edges[glyph.first]) * scale;
+          drawGlyph(glyph, left, top, width, lineHeight);
+        });
+        return { start, scale, top, height: lineHeight };
+      });
+    } else {
+      // Fold consecutive gaps from horizontal to vertical inside one shrinking band.
+      // The remaining letters share a baseline as it travels down the left edge.
+      // Progress runs from 0 to 1 at the hero, holds at 1 through the gallery,
+      // then runs from 1 to 2 as the footer scrolls into view.
+      const arrival = Math.max(0, progress - 1);
+      // Stretch the horizontal letterforms before folding them into the rail.
+      const fold = arrival > 0 ? 1 - easeBetween(arrival, 0, .85) : easeBetween(progress, .30, 1);
+      const bandWidth = arrival > 0
+        ? p.lerp(railWidth, p.width, easeBetween(arrival, 0, 1))
+        : p.lerp(p.width, railWidth, 1 - (1 - progress) ** 2);
+      const wave = fold * (glyphs.length + 2);
+      let x = 0;
+      let row = 0;
+      let extent = 0;
+      const boxes = glyphs.map(({ first, columns, letter }, index) => {
+        const turn = wave - Math.max(0, index - 1);
+        const folding = easeBetween(turn, 0, 4);
+        if (index > 0) {
+          const previous = glyphs[index - 1];
+          const gap = edges[first] - edges[previous.first + previous.columns];
+          const tracking = arrival > 0 ? 0 : .8 * easeBetween(progress, 0, .36);
+          const advance = edges[first] - edges[previous.first] - gap * tracking;
+          x += advance * (1 - easeBetween(turn, .45, 4));
+          row += (index === 6 ? 1.27 : 1.035) * easeBetween(turn, 0, 3.55);
+        }
+        const rowWidth = edges[first + columns] - edges[first];
+        const stackedWidth = railWidth * (letter === 'I' ? .38 : 1);
+        const width = p.lerp(rowWidth, stackedWidth, folding);
+        const left = x + (railWidth - stackedWidth) * folding / 2;
+        extent = Math.max(extent, left + width);
+        return { left, row, width };
+      });
+      const scaleX = bandWidth / extent;
+      let bandHeight = p.lerp(STRIP_HEIGHT, p.height, easeBetween(Math.min(progress, 1), 0, 1));
+      const lowerEdge = p.height - footerRowHeight * easeBetween(arrival, 0, 1);
+      if (arrival > 0) {
+        // Unfold against the bottom edge. As each row opens, stretch its glyphs
+        // into the newly available height, then settle back to the hero strip.
+        const railLetterHeight = p.height / (1 + 9 * 1.035 + .235);
+        const stretch = Math.sin(Math.PI * arrival) ** 2 * p.height * .24;
+        const letterHeight = p.lerp(railLetterHeight, STRIP_HEIGHT, arrival) + stretch;
+        bandHeight = Math.min(lowerEdge, (row + 1) * letterHeight);
+      }
+      const offsetY = arrival > 0 ? lowerEdge - bandHeight : 0;
+      const height = bandHeight / (row + 1);
+      glyphs.forEach((glyph, index) => {
+        const box = boxes[index];
+        drawGlyph(glyph, box.left * scaleX, offsetY + box.row * height, box.width * scaleX, height);
+      });
+    }
     if (firstFrame) {
       firstFrame = false;
       onFirstFrame();
@@ -217,7 +245,47 @@ function HomeEntrance({ gridReady, onFinish }) {
   );
 }
 
-function Intro({ children, projects = [] }) {
+function WorkDirectory({ projects, isMobile }) {
+  const sheet = useRef(null);
+  if (!projects.length) return null;
+
+  const directory = (
+    <header className="work-directory">
+      <div className="work-directory-heading">
+        <h2 id="work-directory-title">Selected Works from Mia's design <span>[{projects.length}]</span></h2>
+        {isMobile && <button type="button" className="index-close" onClick={() => sheet.current.close()}>Close</button>}
+      </div>
+      <ol className="work-directory-list" aria-label="Selected work index">
+        {projects.map((project, index) => {
+          const [title, year] = project.alt.split('|||').map(part => part.trim());
+          return (
+            <li key={project.id}>
+              <a href={`#project-${project.id}`} onClick={() => sheet.current?.close()}>
+                <span className="work-number">{String(index + 1).padStart(2, '0')}</span>
+                <span className="work-name">{title}</span>
+                <span className="work-year">{year}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </header>
+  );
+  if (!isMobile) return directory;
+  return createPortal(
+    <>
+      <button type="button" className="index-trigger" aria-haspopup="dialog" aria-controls="work-index-sheet"
+        onClick={() => sheet.current.showModal()}>Index</button>
+      <dialog id="work-index-sheet" className="work-index-sheet" ref={sheet} aria-labelledby="work-directory-title"
+        onClick={event => { if (event.target === sheet.current) sheet.current.close(); }}>
+        {directory}
+      </dialog>
+    </>,
+    document.getElementById('root')
+  );
+}
+
+function Intro({ children, projects = [], isMobile }) {
   const [showEntrance, setShowEntrance] = useState(() => !entrancePlayed && !window.location.hash);
   const [gridReady, setGridReady] = useState(false);
   const finishEntrance = useCallback(() => {
@@ -326,6 +394,12 @@ function Intro({ children, projects = [] }) {
         frame = requestAnimationFrame(settle);
       }
     };
+    layout.current.isMobile = isMobile;
+    if (isMobile) {
+      paint(0);
+      syncMotion.current?.();
+      return;
+    }
     const footerRow = footerRef.current.querySelector('.footer-bottom-row');
     const measure = () => {
       layout.current.footerRowHeight = footerRow.offsetHeight;
@@ -349,7 +423,7 @@ function Intro({ children, projects = [] }) {
       window.removeEventListener('resize', measure);
       reduced.removeEventListener('change', schedule);
     };
-  }, []);
+  }, [isMobile]);
 
   return (
     <div className="work-sequence" ref={sectionRef}>
@@ -359,27 +433,7 @@ function Intro({ children, projects = [] }) {
           <h1 className="hero-canvas" ref={canvasRef}><span className="hero-accessible-title">Design Code</span></h1>
         </div>
       </section>
-      <header className="work-directory">
-        <div className="work-directory-heading">
-          {projects.length > 0 && <h2>Selected Works from Mia's design <span>[{projects.length}]</span></h2>}
-        </div>
-        {projects.length > 0 && (
-          <ol className="work-directory-list" aria-label="Selected work index">
-            {projects.map((project, index) => {
-              const [title, year] = project.alt.split('|||').map(part => part.trim());
-              return (
-                <li key={project.id}>
-                  <a href={`#project-${project.id}`}>
-                    <span className="work-number">{String(index + 1).padStart(2, '0')}</span>
-                    <span className="work-name">{title}</span>
-                    <span className="work-year">{year}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </header>
+      <WorkDirectory projects={projects} isMobile={isMobile} />
       {children}
       <div className="work-footer" ref={footerRef}><Footer /></div>
     </div>
