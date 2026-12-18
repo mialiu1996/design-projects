@@ -90,7 +90,10 @@ function dynamicTypeSketch(p, host, shouldAnimate, layout, onFirstFrame) {
   };
 
   p.windowResized = () => {
-    p.resizeCanvas(host.clientWidth, host.clientHeight, true);
+    const width = host.clientWidth;
+    const height = host.clientHeight;
+    if (width === p.width && height === p.height) return;
+    p.resizeCanvas(width, height, true);
     if (!p.isLooping()) p.redraw();
   };
 
@@ -376,7 +379,9 @@ function Intro({ children, projects = [], isMobile }) {
     };
     const readTarget = () => {
       // The stage sticks below the navigation within the scrolling sequence.
-      const scrolled = parseFloat(getComputedStyle(stage).top) - section.getBoundingClientRect().top;
+      const stickyTop = parseFloat(getComputedStyle(stage).top);
+      if (!Number.isFinite(stickyTop)) return 0;
+      const scrolled = stickyTop - section.getBoundingClientRect().top;
       const footer = footerRef.current.getBoundingClientRect();
       const entered = window.innerHeight - footer.top;
       if (entered > 0) {
@@ -408,19 +413,35 @@ function Intro({ children, projects = [], isMobile }) {
       paint(target);
     };
     measure();
-    const boundsObserver = new ResizeObserver(schedule);
-    boundsObserver.observe(section);
-    const footerRowObserver = new ResizeObserver(measure);
-    footerRowObserver.observe(footerRow);
+    // Applying scroll styles can resize the gallery. Let the browser finish
+    // delivering resize notifications before updating that layout.
+    let resizeFrame = 0;
+    let needsMeasure = false;
+    const queueResize = (measureLayout) => {
+      needsMeasure ||= measureLayout;
+      if (resizeFrame) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        if (needsMeasure) measure();
+        else schedule();
+        needsMeasure = false;
+      });
+    };
+    const observer = new ResizeObserver(entries => {
+      queueResize(entries.some(entry => entry.target === footerRow));
+    });
+    observer.observe(section);
+    observer.observe(footerRow);
+    const onWindowResize = () => queueResize(true);
     document.addEventListener('scroll', schedule, { capture: true, passive: true });
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', onWindowResize);
     reduced.addEventListener('change', schedule);
     return () => {
-      boundsObserver.disconnect();
-      footerRowObserver.disconnect();
+      observer.disconnect();
+      cancelAnimationFrame(resizeFrame);
       cancelAnimationFrame(frame);
       document.removeEventListener('scroll', schedule, true);
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('resize', onWindowResize);
       reduced.removeEventListener('change', schedule);
     };
   }, [isMobile]);
