@@ -509,7 +509,7 @@ html:has(.case-study), body:has(.case-study) {
 
 @media (max-width: 480px) {
   .cs-brief {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 1rem 1.25rem;
   }
 }
@@ -517,6 +517,4 @@ html:has(.case-study), body:has(.case-study) {
 /* Very small phones */
 @media (max-width: 375px) {
   .cs-header { --cs-gutter: 0.75rem; }
-
-  .cs-brief { grid-template-columns: 1fr; }
 }
