@@ -170,65 +170,147 @@
   .work-sequence > .projects-section { padding: 0; }
   .work-sequence .projects-list { border: 0; }
 
+  #root {
+    --index-size: 52px;
+    --index-right: calc(36px + env(safe-area-inset-right, 0px));
+    --index-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
   .index-trigger {
     position: fixed;
     z-index: 110;
-    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-    min-height: 44px;
-    padding: 0 1.65rem;
-    border: 1px solid var(--bg);
-    border-radius: 2rem;
-    background: var(--fg);
-    color: var(--bg);
+    right: var(--index-right);
+    bottom: var(--index-bottom);
+    width: var(--index-size);
+    height: var(--index-size);
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 70%);
+    border-radius: 50%;
+    background: rgb(250 250 252 / 72%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
+    backdrop-filter: blur(12px) saturate(145%);
+    box-shadow: inset 0 1px 2px #fff, inset 0 -1px 2px rgb(0 0 0 / 10%),
+      0 2px 8px rgb(0 0 0 / 16%);
+    color: var(--fg);
     font: 500 .9rem var(--sans);
     cursor: pointer;
   }
+  .index-cards {
+    position: relative;
+    width: 18px;
+    height: 12px;
+  }
+  .index-cards::before, .index-cards::after {
+    content: '';
+    position: absolute;
+    inset: 1px 2px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    transform-origin: bottom center;
+  }
+  .index-cards::before {
+    background: #ff7900;
+    transform: translateX(-2px) rotate(-17deg);
+  }
+  .index-cards::after {
+    background: var(--bg);
+    transform: translateX(1px) rotate(8deg);
+  }
   .work-index-sheet {
     position: fixed;
-    inset: auto 0 0;
+    inset: 0;
     width: 100%;
+    height: 100%;
+    height: 100dvh;
     max-width: none;
-    max-height: 80dvh;
+    max-height: none;
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: 16px 16px 0 0;
     background: var(--bg);
     color: var(--fg);
-    overscroll-behavior: contain;
+    overflow: hidden;
   }
-  .work-index-sheet::backdrop { background: rgb(0 0 0 / 42%); }
+  .work-index-sheet::backdrop { background: transparent; }
   body:has(.work-index-sheet[open]) { overflow: hidden; }
   .work-directory {
-    display: block;
-    padding: 0 16px max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 0;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px))
+      calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
   }
   .work-directory-heading {
-    position: sticky;
-    top: 0;
+    width: 100%;
+    align-items: flex-start;
     justify-content: space-between;
-    padding: 10px 0;
-    background: var(--bg);
+    margin-bottom: clamp(32px, 6dvh, 60px);
+    padding: 0;
   }
+  .work-directory-heading h2 {
+    font-size: clamp(32px, 9vw, 56px);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .work-directory-heading h2 span { font-size: .42em; }
   .index-close {
-    min-height: 44px;
-    padding: 0 .5rem;
+    align-self: stretch;
+    flex-shrink: 0;
+    min-height: 48px;
+    margin-top: 16px;
+    padding: 12px 24px;
     border: 0;
-    background: none;
-    color: inherit;
+    background: var(--fg);
+    color: var(--bg);
     font: inherit;
-    text-decoration: underline;
     cursor: pointer;
   }
-  .work-directory-list a { min-height: 44px; align-items: center; }
+  .work-directory-list {
+    align-self: stretch;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    --border: rgb(12 12 11 / 38%);
+  }
+  .work-directory-list a { min-height: 48px; align-items: center; font-size: .9375rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .index-cards::before, .index-cards::after { transition: transform 140ms ease-out; }
+    .index-trigger:is(:active, :focus-visible) .index-cards::before {
+      transform: translateX(-3px) rotate(-33deg);
+    }
+    .index-trigger:is(:active, :focus-visible) .index-cards::after {
+      transform: translateX(2px) rotate(21deg);
+    }
+    .work-index-sheet[open] {
+      animation: index-open 480ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+    .work-index-sheet[open] .work-directory-heading,
+    .work-index-sheet[open] li {
+      animation: index-text-in 300ms ease-out backwards;
+    }
+    .work-index-sheet[open] .work-directory-heading { animation-delay: 130ms; }
+    .work-index-sheet[open] li { animation-delay: calc(150ms + min(var(--row), 10) * 22ms); }
+    @keyframes index-open {
+      from { clip-path: circle(0 at calc(100% - var(--index-right) - var(--index-size) / 2) calc(100% - var(--index-bottom) - var(--index-size) / 2)); }
+      to { clip-path: circle(145% at calc(100% - var(--index-right) - var(--index-size) / 2) calc(100% - var(--index-bottom) - var(--index-size) / 2)); }
+    }
+    @keyframes index-text-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
 
   .work-footer .app-footer { min-height: 0; }
   .work-footer .footer-grid, .work-footer .footer-bottom-row { width: 100%; }
   .work-footer .footer-bottom-row {
     margin-top: 0;
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--index-bottom) + var(--index-size) + 8px);
   }
   .work-footer .footer-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));

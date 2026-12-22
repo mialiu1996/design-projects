@@ -68,13 +68,12 @@ function WorkDirectory({ projects, isMobile }) {
     <header className="work-directory">
       <div className="work-directory-heading">
         <h2 id="work-directory-title">Selected Works from Mia's design <span>[{projects.length}]</span></h2>
-        {isMobile && <button type="button" className="index-close" onClick={() => sheet.current.close()}>Close</button>}
       </div>
       <ol className="work-directory-list" aria-label="Selected work index">
         {projects.map((project, index) => {
           const [title, year] = project.alt.split('|||').map(part => part.trim());
           return (
-            <li key={project.id}>
+            <li key={project.id} style={isMobile ? { '--row': index } : undefined}>
               <a href={`#project-${project.id}`} onClick={() => sheet.current?.close()}>
                 <span className="work-number">{String(index + 1).padStart(2, '0')}</span>
                 <span className="work-name">{title}</span>
@@ -84,13 +83,17 @@ function WorkDirectory({ projects, isMobile }) {
           );
         })}
       </ol>
+      {isMobile && <button type="button" className="index-close" onClick={() => sheet.current.close()}>Close</button>}
     </header>
   );
   if (!isMobile) return directory;
   return createPortal(
     <>
       <button type="button" className="index-trigger" aria-haspopup="dialog" aria-controls="work-index-sheet"
-        onClick={() => sheet.current.showModal()}>Index</button>
+        onClick={() => sheet.current.showModal()}>
+        <span className="index-cards" aria-hidden="true" />
+        Index
+      </button>
       <dialog id="work-index-sheet" className="work-index-sheet" ref={sheet} aria-labelledby="work-directory-title"
         onClick={event => { if (event.target === sheet.current) sheet.current.close(); }}>
         {directory}
