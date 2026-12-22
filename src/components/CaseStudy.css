@@ -1,5 +1,13 @@
 /* ── Case Study page ───────────────────────────────────────────────────────── */
 
+@font-face {
+  font-family: 'Anton';
+  src: url('../styles/fonts/anton.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .case-study {
   width: 100%;
   overflow-x: clip;
@@ -75,7 +83,7 @@
 }
 
 .cs-header-text {
-  padding: clamp(2rem, 5vw, 4rem) var(--cs-gutter);
+  padding: 24px var(--cs-gutter);
 }
 
 .cs-title, .cs-desc, .cs-section-title {
@@ -124,12 +132,14 @@
 .cs-brief-item {
   display: flex;
   flex-direction: column;
-  gap: 0rem;
+  gap: .25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .cs-brief-key {
   font-family: var(--sans);
-  font-size: 0.62rem;
+  font-size: .8125rem;
   color: var(--fg);
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -137,7 +147,7 @@
 
 .cs-brief-val {
   font-family: var(--sans);
-  font-size: 0.9rem;
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
   color: var(--fg);
   line-height: 1.45;
   letter-spacing: 0.01em;
@@ -210,10 +220,8 @@
   overflow-wrap: anywhere;
 }
 .cs-section-text .cs-section-title {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 48px;
-  line-height: 1.08;
-  letter-spacing: -.045em;
+  font: 400 48px/1.08 'Anton', var(--sans);
+  letter-spacing: normal;
   text-wrap: balance;
 }
 .cs-section-text .cs-section-title + p { margin-top: clamp(20px, 2.5vw, 40px); }
@@ -221,10 +229,6 @@
 .cs-section--text .cs-section-text {
   flex: 1;
   padding-inline: max(var(--panel-padding), calc((100% - 65ch) / 2));
-}
-.case-study[data-study="jakob-olme-ulmestrand"] .cs-section:first-child .cs-section-media img {
-  max-width: 300px;
-  margin-inline: auto;
 }
 .cs-section-gallery, .cs-section-media {
   grid-area: visual;
@@ -515,8 +519,4 @@ html:has(.case-study), body:has(.case-study) {
   .cs-header { --cs-gutter: 0.75rem; }
 
   .cs-brief { grid-template-columns: 1fr; }
-}
-
-@media (min-width: 2560px) {
-  .cs-brief-val      { font-size: 1rem; }
 }

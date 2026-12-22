@@ -3,89 +3,79 @@ class CaseStudyModel {
     this.caseStudies = {
       'jakob-olme-ulmestrand': {
         id: 'jakob-olme-ulmestrand',
-        title: 'Jakob Ölme Ulmestrand',
+        title: 'Jakob, also known as Ölme',
         client: 'Jakob Ölme Ulmestrand',
-        role: 'Web design, interaction design and development',
+        role: 'Brand strategy, visual identity, information architecture and interaction design',
         website: 'https://jakobulmestrand.com/',
         description: "Musician site",
         videoSrc: `${process.env.PUBLIC_URL}/media/videos/jakob-olme-ulmestrand.mp4`,
         videoPoster: `${process.env.PUBLIC_URL}/media/videos/jakob-olme-ulmestrand.jpg`,
-        videoAlt: "Website walkthrough showing the opening performance, ensembles, CD browsing, Spotify preview, archive, biography and contact details",
+        videoAlt: "28-second silent website walkthrough showing Jakob on stage, his groups, music, live schedule, biography and contact details",
         sections: [
           {
-            title: "Who’s playing bass?",
+            title: "Who should the site lead with?",
             paragraphs: [
-              "The cover of <em>Listen Closely</em> says Agnes Persson Trio. Turn to the credits and you’ll find Jakob Ulmestrand on double bass. That difference between the name on the cover and the musician you hear sums up the challenge of designing Jakob’s website.",
-              "Jakob leads his own quintet, Ölmes Oerhörda, and plays in several other groups. I wanted someone who’d heard him at a gig to be able to follow his playing from one group to the next. I also wanted a booker with a particular lineup in mind to find the musicians, hear a recording and get in touch.",
+              "How I brought a Stockholm jazz musician’s many collaborations under one identity and designed a site that works between gigs.",
+              "Jakob Ulmestrand is a double bassist and composer based in Stockholm. He leads the quintet Ölmes Oerhörda and plays double bass in several other groups. Someone who heard him at Umeå Jazzstudio might remember the Agnes Persson Trio. A promoter might know his full name. Friends and fellow musicians might simply call him Ölme.",
+              "I put Jakob first because he’s the link between all those groups. His introduction leads straight into the ensembles. Each group gets its own photograph, lineup and links, so the site can accommodate a new collaboration without changing how visitors find their way around."
             ],
-            media: {
-              type: 'image',
-              src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/listen-closely.jpg`,
-              alt: "The peach and green marbled cover of Listen Closely, credited to Agnes Persson Trio",
-            },
+            textOnly: true
           },
           {
-            title: "Starting with a performance",
+            title: "Two names, two jobs",
             paragraphs: [
-              "I opened the site with footage of Jakob playing in a trio. His name stretches almost edge to edge across the stage. On the first scroll, it moves into the header and a short introduction appears over the performance. The video starts muted, so visitors choose when to bring in the sound.",
-              "I borrowed the scale of a gig poster for the typography. Anton gives the names weight, while Inter keeps dates, venues and credits easy to scan. Orange ties the artist’s name to the recordings. Electric blue marks the switch to live shows.",
+              "I gave Jakob’s full name the scale of a headline on a gig poster. It stretches across live footage of him playing with a trio. The handwritten Ölme signature sits in the corner, like a personal note on the poster. I paired both names in the page title and opening biography so someone arriving through either name can make the connection.",
+              "I used Anton for the big, tightly set names and Inter for the details people need to compare, like dates, venues and lineups. Colour helps visitors find their bearings as they scroll. Orange carries the projects, electric blue signals live shows and warm cream slows the pace for the biography."
             ],
             media: {
-              type: 'image',
-              src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/olme-wordmark.svg`,
-              alt: "Ölme",
-            },
+              type: "image",
+              src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/name-signature-palette.png`,
+              alt: "Jakob Ulmestrand in Anton beside the handwritten Ölme signature. Projects in orange (#FF5A00), Events in blue (#302CFF), About in cream (#FFEEBB).",
+              caption: "Jakob’s name in Anton alongside the Ölme signature. Each section pairs a distinct colour with a written label."
+            }
           },
           {
-            title: "From a spinning wheel to a row of CDs",
+            title: "A listener and a booker take different routes",
             paragraphs: [
-              "My first prototype put album titles around a spinning CD, with a Spotify player beside it. I liked the movement. But to see what else Jakob had played on, you had to read sideways and select each title to see its cover.",
-              "I tried a row of small, front-facing CDs. That made comparison easy, but the covers lost much of their character. I brought back the larger scale and tilt, kept the row and made it loop. The neighboring discs peek into view, inviting you to keep browsing.",
-              "As each CD reaches the center, its title, artist, year and Jakob’s credit appear together. Selecting the disc opens Spotify. Close the player and you’re back at the same spot in the collection.",
+              "For someone discovering Jakob, I designed the homepage as a sequence. Watch him play, meet the groups, hear their music, then find a show. The video starts muted. On the first scroll, his name moves into the header and a short introduction takes its place.",
+              "A booker may already know which group they want. I put Projects in the main navigation so they can go straight to the lineups. I paired each musician’s name with their instrument in a consistent two-column layout. That makes it possible to compare the guitar, bass and drums of the Agnes Persson Trio with the horns and piano in Jakob’s quintet at a glance. Every page ends with a direct email link for enquiries."
             ],
             gallery: [
               {
-                type: 'image',
-                src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/cd-wheel-prototype.jpg`,
-                alt: "Prototype with album titles curving around the disc and a Spotify panel on the right",
-                caption: "Early prototype · One cover, a wheel of titles and an open player.",
+                type: "image",
+                src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/ensemble-lineups.png`,
+                alt: "The quintet and trio displayed side by side with their lineups",
+                caption: "Projects · Compare the groups by musician and instrument."
               },
               {
-                type: 'image',
-                src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/cd-gallery.jpg`,
-                alt: "The final orange gallery with Listen Closely centered between two neighboring CDs",
-                caption: "Final design · Browse by cover, then select a CD to listen.",
-              },
-            ],
+                type: "image",
+                src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/events-archive.png`,
+                alt: "The live archive showing two groups, venues, dates and links to lineups",
+                caption: "Events · Follow a past performance back to the group that played it."
+              }
+            ]
           },
           {
-            title: "The animation I cut",
+            title: "Giving the biography a different pace",
             paragraphs: [
-              "On the About page, I tried making a cutout of Jakob descend through his biography. As his feet reached each line, the words parted around him. I refined the effect so it moved whole words, one line at a time. Even with smoother movement, the reader still had to follow a sentence across both sides of his coat.",
-              "I removed the cutout. A single blue-sky portrait now leads into a narrow column of text on warm cream. The paragraphs ease into view as you scroll. The playful part comes through in Jakob’s story. He builds instruments by hand, but the double bass is still his favourite.",
+              "On the About page, I tried an animation that parted the biography around a moving portrait of Jakob. I liked the playfulness, but readers had to cross the photograph halfway through a sentence.",
+              "I kept the blue-sky portrait above the text and narrowed the biography to one column. The paragraphs ease into view as you scroll. The personality comes from details like Jakob building instruments by hand. The reader can stay with the story."
             ],
             media: {
-              type: 'image',
+              type: "image",
               src: `${process.env.PUBLIC_URL}/media/images/jakob-olme-ulmestrand/biography.jpg`,
-              alt: "Jakob playing double bass against a blue sky above the narrow biography on cream",
-            },
+              alt: "Jakob playing double bass against a blue sky above the single-column biography"
+            }
           },
           {
-            title: "Building in the browser",
+            title: "What happens between gigs?",
             paragraphs: [
-              "I used Codex to build working prototypes in HTML, CSS and JavaScript. I’d scroll through a version, mark up the exact spot where something felt off, then try the next idea at desktop and phone widths. That’s how I settled on the size of the CDs and how much of the next cover to show.",
-              "I made the gallery work with a swipe, a mouse drag or the arrow keys. For visitors who prefer reduced motion, the opening video waits for a click and the CDs keep a fixed angle as you browse.",
-              "I also designed for the weeks between gigs. The event feed takes shows off the upcoming list at midnight in Stockholm. When there’s nothing coming up, the homepage shows selected past performances, with links back to the musicians and their recordings.",
+              "A concert date has a short life. An ensemble’s lineup can stay relevant for years. I designed the publishing workflow around that difference.",
+              "I designed a form so Jakob could enter a show once, with its name, date, location, musicians and description. The homepage and Events page share that entry. The next morning, the show is already off the upcoming list. When there are no dates ahead, the homepage gives that space to a selection of past shows.",
+              "That brings the design back to the person who remembers the gig in Umeå. From the show listing, they can find the trio’s lineup and watch the group play at Fasching. A booker can follow the same route, then use the email link to start a conversation about the next show."
             ],
-            textOnly: true,
-          },
-          {
-            title: "Following one musician through the site",
-            paragraphs: [
-              "The finished site connects four ensembles and five recordings. You can start with the Agnes Persson Trio’s set at Umeå Jazzstudio, open the lineup, find Jakob on double bass and listen to <em>Listen Closely</em>. That’s the path I wanted to make possible for someone who walked out of a show wondering who was playing bass.",
-            ],
-            textOnly: true,
-          },
+            textOnly: true
+          }
         ],
       },
       'upkept-asset': {
